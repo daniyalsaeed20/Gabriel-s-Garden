@@ -55,11 +55,11 @@ class AppTheme {
       ),
       bodyLarge: GoogleFonts.inter(
         fontSize: 16.sp,
-        color: Color(0xFF565D6D), // Slightly lighter gray for body text
+        color: Color(0xFF171A1F), // Slightly lighter gray for body text
       ),
       bodyMedium: GoogleFonts.inter(
         fontSize: 14.sp,
-        color: Color(0xFF565D6D),
+        color: Color(0xFF171A1F),
       ),
       labelLarge: GoogleFonts.inter(
         fontSize: 14.sp,

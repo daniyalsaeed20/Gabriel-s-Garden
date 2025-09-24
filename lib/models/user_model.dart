@@ -1,13 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserModel {
-   String? uid;
-   String? email;
-   String? displayName;
-   String? profilePic;
-   String? phoneNumber;
+  String? uid;
+  String? email;
+  String? displayName;
+  String? profilePic;
+  String? phoneNumber;
+  List<String>? unlockedFlowers;
 
-  UserModel({this.uid, this.email, this.displayName, this.profilePic, this.phoneNumber});
+  UserModel({
+    this.uid,
+    this.email,
+    this.displayName,
+    this.profilePic,
+    this.phoneNumber,
+    this.unlockedFlowers,
+  });
 
   // receiving data from server
   factory UserModel.fromDocument(DocumentSnapshot doc) {
@@ -18,6 +26,7 @@ class UserModel {
       displayName: docData['displayName'],
       profilePic: docData['profilePic'],
       phoneNumber: docData['phoneNumber'],
+      unlockedFlowers: List<String>.from(docData['unlockedFlowers'] ?? []),
     );
   }
 
@@ -29,6 +38,7 @@ class UserModel {
       'displayName': displayName,
       'profilePic': profilePic,
       'phoneNumber': phoneNumber,
+      'unlockedFlowers': unlockedFlowers,
     };
   }
 }
