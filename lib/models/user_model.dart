@@ -1,0 +1,34 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class UserModel {
+   String? uid;
+   String? email;
+   String? displayName;
+   String? profilePic;
+   String? phoneNumber;
+
+  UserModel({this.uid, this.email, this.displayName, this.profilePic, this.phoneNumber});
+
+  // receiving data from server
+  factory UserModel.fromDocument(DocumentSnapshot doc) {
+    Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+    return UserModel(
+      uid: doc.id,
+      email: docData['email'],
+      displayName: docData['displayName'],
+      profilePic: docData['profilePic'],
+      phoneNumber: docData['phoneNumber'],
+    );
+  }
+
+  // sending data to server
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'email': email,
+      'displayName': displayName,
+      'profilePic': profilePic,
+      'phoneNumber': phoneNumber,
+    };
+  }
+}
