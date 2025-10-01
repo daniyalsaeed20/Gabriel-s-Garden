@@ -27,7 +27,7 @@ class CustomButton extends StatelessWidget {
             width: isExpanded ? double.infinity : null,
             padding:  EdgeInsets.symmetric(vertical: 16.r, horizontal: 24.r),
             decoration: BoxDecoration(
-              color: buttonColor ?? Theme.of(context).colorScheme.primary,
+            color: buttonColor ?? Theme.of(context).colorScheme.primary,
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: isExpanded?Center(

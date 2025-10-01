@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
+import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/gratitude_controller.dart';
+import 'package:gratitude_garden/models/flower_model.dart';
+import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/app_validators.dart';
 import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/custom_text_form_field.dart';
 import 'package:gratitude_garden/views/widgets/daily_question_card.dart';
+import 'package:gratitude_garden/views/widgets/flower_avatar.dart';
 
 class DailyGratitudeScreen extends StatelessWidget {
   DailyGratitudeScreen({super.key});
@@ -16,65 +19,112 @@ class DailyGratitudeScreen extends StatelessWidget {
     GratitudeController(),
     permanent: true,
   );
+  final FlowerController flowerController = Get.put(FlowerController());
+
+
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(kToolbarHeight),
-        child: CustomAppBar(title: 'Daily Gratitude'),
-      ),
-      body: Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
-        child: Form(
-          key: _formKey,
-          child: GetBuilder<GratitudeController>(
-            init: gratitudeController,
-            builder: (gratitudeController) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // -------------------- Daily Question Card --------------------
-                  DailyQuestionCard(),
-                  SizedBox(height: 24.h),
-                  // -------------------- My Gratitude Entry --------------------
-                  Text(
-                    'My Gratitude Entry',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  SizedBox(height: 10.h),
-                  CustomTextFormField(
-                    fillColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withOpacity(0.07),
-                    borderColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withOpacity(0.07),
-                    controller:
-                        gratitudeController.gratitudeEntryTextController,
-                    validator: (value) =>
-                        AppValidators.validateNotEmpty(value, 'Entry'),
-                    minLines: 5,
-                  ),
-
-                  SizedBox(height: 16.h),
-                  // -------------------- Submit Button --------------------
-                  CustomButton(
-                    buttonText: "Submit Gratitude",
-                    isLoading: gratitudeController.isLoading,
-                    onTap: () {
-                      if (_formKey.currentState!.validate()) {
-                        gratitudeController.submitGratitude();
-                      }
-                    },
-                  ),
-                ],
-              );
-            },
+      
+      body: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                       Opacity(
+                        opacity: 0.8,
+                         child: Image.asset(
+                                       AppImages.garden,
+                                       width: double.infinity,
+                                       fit: BoxFit.fitWidth,
+                                     ),
+                       ),
+          Padding(
+            padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
+            child: Form(
+              key: _formKey,
+              child: GetBuilder<GratitudeController>(
+                init: gratitudeController,
+                builder: (gratitudeController) {
+                  return GetBuilder<FlowerController>(
+               
+                builder: (flowerController){
+                      return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                             CustomAppBar(title: 'Daily Gratitude'),
+                             Divider(color: Theme.of(context).colorScheme.outline,),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // -------------------- Daily Question Card --------------------
+                                  DailyQuestionCard(),
+                                  SizedBox(height: 24.h),
+                                  // -------------------- My Gratitude Entry --------------------
+                                  Text(
+                                    'My Gratitude Entry',
+                                    style: Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  CustomTextFormField(
+                                    hintText: 'Type here!',
+                                    fillColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary.withOpacity(0.07),
+                                    borderColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary.withOpacity(0.07),
+                                    controller:
+                                        gratitudeController.gratitudeEntryTextController,
+                                    validator: (value) =>
+                                        AppValidators.validateNotEmpty(value, 'Entry'),
+                                    minLines: 5,
+                                  ),
+                              SizedBox(height: 30),
+                                  SizedBox(
+                                    height: 90,
+                                    child: ListView.separated(
+                                      primary: true,
+                                      separatorBuilder:(context, index) => SizedBox(width: 5,),
+                                      scrollDirection: Axis.horizontal,
+                                      itemCount: FlowerController.flowers.length,
+                                      itemBuilder: (context, index) {
+                                        final FlowerModel flower = FlowerController.flowers[index];
+                                        return FlowerAvatar(flower: flower,
+                                        onTap: ()=>flowerController.selectFlower(flower),
+                                        isSelected: flower == flowerController.selectedFlower,
+                                        );
+                                      }),
+                                  ),
+                                  SizedBox(height: 16.h),
+                              
+                                ],
+                              ),
+                            ),
+                          ),
+                                // -------------------- Submit Button --------------------
+                                CustomButton(
+                                  buttonText: "Submit Gratitude",
+                                  isLoading: gratitudeController.isLoading,
+                                  onTap: () {
+                                    if (_formKey.currentState!.validate()) {
+                                      gratitudeController.submitGratitude(flowerController.selectedFlower);
+                                    }
+                                  },
+                                ),
+                                SizedBox(height: 30.h,)
+                        ],
+                      );
+                    }
+                  );
+                },
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

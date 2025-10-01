@@ -8,6 +8,7 @@ class CustomTextFormField extends StatefulWidget {
     required this.controller,
     required this.validator,
     this.labelText,
+    this.hintText,
     this.prefixIcon,
     this.keyboardType,
     this.isPassword = false,
@@ -19,6 +20,7 @@ class CustomTextFormField extends StatefulWidget {
   final TextEditingController controller;
   final String? Function(String?)? validator;
   final String? labelText;
+  final String? hintText;
   final IconData? prefixIcon;
   final TextInputType? keyboardType;
   final bool isPassword;
@@ -62,6 +64,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             : null,
         labelText: widget.labelText,
         labelStyle: Theme.of(context).textTheme.titleSmall,
+        hintText: widget.hintText,
+        hintStyle:Theme.of(context).textTheme.labelLarge ,
         border: inputBorder,
         focusedBorder: inputBorder,
         enabledBorder: inputBorder,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/daily_gratitude_screen.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
 
 class NavPage extends StatelessWidget {
   const NavPage({super.key});
@@ -19,14 +20,13 @@ class NavPage extends StatelessWidget {
             children: [
               Center(child: Text('Profile Screen')),
               DailyGratitudeScreen(),
-              Center(child: Text('Garden Screen')),
+              GardenScreen(),
               Center(child: Text('Shared Screen')),
               Center(child: Text('Refferal Screen')),
             ],
           ),
 
           bottomNavigationBar: BottomNavigationBar(
-
             currentIndex: navController.tabIndex,
             onTap: (index) {
               navController.changeTabIndex(index);
@@ -41,7 +41,7 @@ class NavPage extends StatelessWidget {
                 label: 'Daily Gratitude',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.local_florist_outlined),
+                icon: Icon(CupertinoIcons.home),
                 label: 'Garden',
               ),
               BottomNavigationBarItem(

@@ -7,11 +7,11 @@ class AppTheme {
     // Define the color scheme
     scaffoldBackgroundColor: const Color(0xFFFFFFFF),
     colorScheme: const ColorScheme.light(
-      primary: Color(0xFF636AE8), // A blue for primary actions
+      primary: Color.fromARGB(255, 62, 141, 28), // A blue for primary actions
       onPrimary: Colors.white,
       secondary: Color(0xFFE2E2F5), // A lighter purple for secondary elements
       onSecondary: Color(0xFF6A60A9),
-      tertiary: Color(0xFFE8618C), // A purple for secondary actions
+      tertiary: Color.fromARGB(255, 198, 150, 38), // A purple for secondary actions
       // tertiary: Color(0xFFB39DDB), // A medium purple for accents
       background: Color(0xFFF9F9F9), // Light off-white for the background
       onBackground: Color(0xFF1C1C1E), // Dark gray for text
@@ -38,32 +38,48 @@ class AppTheme {
         fontWeight: FontWeight.bold,
         color: Color(0xFF1C1C1E),
       ),
-      titleLarge: GoogleFonts.inter(
+      titleLarge: GoogleFonts.courgette(
+        fontSize: 20.sp,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFF565D6D),
+      ),
+      titleMedium: GoogleFonts.courgette(
         fontSize: 18.sp,
         fontWeight: FontWeight.w600,
         color: Color(0xFF565D6D),
       ),
-      titleMedium: GoogleFonts.inter(
+      titleSmall: GoogleFonts.courgette(
         fontSize: 16.sp,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF565D6D),
-      ),
-      titleSmall: GoogleFonts.inter(
-        fontSize: 14.sp,
         fontWeight: FontWeight.w500,
         color: Color(0xFF565D6D),
       ),
-      bodyLarge: GoogleFonts.inter(
-        fontSize: 16.sp,
+      bodyLarge: GoogleFonts.courgette(
+        fontSize: 18.sp,
         color: Color(0xFF171A1F), // Slightly lighter gray for body text
       ),
-      bodyMedium: GoogleFonts.inter(
+      bodyMedium: GoogleFonts.courgette(
+        fontSize: 16.sp,
+        color: Color(0xFF171A1F),
+      ),
+      bodySmall: GoogleFonts.courgette(
         fontSize: 14.sp,
         color: Color(0xFF171A1F),
       ),
-      labelLarge: GoogleFonts.inter(
-        fontSize: 14.sp,
+      labelLarge: GoogleFonts.courgette(
+        fontSize: 16.sp,
         fontWeight: FontWeight.w500,
+        color: Color(0xFF6A60A9),
+      ),
+      labelMedium: GoogleFonts.courgette(
+        fontSize: 14.sp,
+                fontWeight: FontWeight.w500,
+
+        color: Color(0xFF6A60A9),
+      ),
+      labelSmall: GoogleFonts.courgette(
+        fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+
         color: Color(0xFF6A60A9),
       ),
     ),
@@ -99,9 +115,9 @@ class AppTheme {
 
     // Define bottom navigation bar styles
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: Colors.white,
-      selectedItemColor: Color(0xFF6A60A9),
-      unselectedItemColor: Color(0xFFB39DDB),
+      backgroundColor: Color.fromARGB(255, 250, 252, 249),
+      selectedItemColor: Color.fromARGB(255, 62, 141, 28),
+      unselectedItemColor: Color.fromARGB(255, 122, 164, 103),
       elevation: 8,
       type: BottomNavigationBarType.fixed,
     ),

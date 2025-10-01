@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 
@@ -37,7 +38,7 @@ class GratitudeController extends GetxController {
     update();
   }
 
-  Future<void> submitGratitude() async {
+  Future<void> submitGratitude(FlowerModel flower) async {
     try {
       isLoading = true;
       update();
@@ -45,6 +46,7 @@ class GratitudeController extends GetxController {
         question: todayQuestion,
         entry: gratitudeEntryTextController.text.trim(),
         userId: FirebaseAuth.instance.currentUser?.uid,
+        attachedFlower: flower.name,
       );
       await DbServices.addGratitudeEntry(entry);
       gratitudeEntryTextController.clear();

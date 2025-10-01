@@ -6,7 +6,7 @@ class GratitudeEntryModel {
   String? entry;
   String? userId;
   Timestamp? createdAt;
-  String? attachedFlowerId;
+  String? attachedFlower;
 
   
 
@@ -16,17 +16,16 @@ class GratitudeEntryModel {
     this.entry,
     this.userId,
     this.createdAt,
-    this.attachedFlowerId,
+    this.attachedFlower,
   });
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'question': question,
       'entry': entry,
       'userId': userId,
       'createdAt': createdAt ?? Timestamp.now(),
-      'attachedFlowerId': attachedFlowerId,
+      'attachedFlower': attachedFlower,
     };
   }
 
@@ -38,7 +37,7 @@ class GratitudeEntryModel {
       entry: docData['entry'],
       userId: docData['userId'],
       createdAt: docData['createdAt'] as Timestamp?,
-      attachedFlowerId: docData['attachedFlowerId'],
+      attachedFlower: docData['attachedFlower'],
     );
   }
 }

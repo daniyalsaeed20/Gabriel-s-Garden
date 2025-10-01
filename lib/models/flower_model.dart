@@ -1,26 +1,23 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-class Flower {
-  String? id;
+class FlowerModel {
   String? name;
   String? description;
   String? imageUrl;
+  String? fact;
 
-  Flower({this.id, this.name, this.description, this.imageUrl});
+  FlowerModel({ required this.name, required this.description, required this.imageUrl});
 
-  factory Flower.fromDocumentSnapshot(DocumentSnapshot doc) {
-    final docData = doc.data() as Map<String, dynamic>;
-    return Flower(
-      id: doc.id,
-      name: docData['name'] ?? '',
-      description: docData['description'] ?? '',
-      imageUrl: docData['imageUrl'] ?? '',
+  factory FlowerModel.fromDocumentSnapshot(Map<String,dynamic> map) {
+    return FlowerModel(
+    
+      name: map['name'] ?? '',
+      description: map['description'] ?? '',
+      imageUrl: map['imageUrl'] ?? '',
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
+
       'name': name,
       'description': description,
       'imageUrl': imageUrl,

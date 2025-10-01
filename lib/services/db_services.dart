@@ -1,15 +1,17 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 
 class DbServices {
-  
+  static  CollectionReference usersRef = FirebaseFirestore.instance
+      .collection('users');
+  static CollectionReference gratitudeEntriesRef = FirebaseFirestore.instance
+      .collection('gratitude_entries');
   // -------------------- User Data Management -------------------
 
-  static Future<void> addUserData( UserModel user) async {
+  static Future<void> addUserData(UserModel user) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(user.toMap());
+      await usersRef.doc(user.uid).set(user.toMap());
     } catch (e) {
       throw Exception('Failed to add user data: $e');
     }
@@ -17,7 +19,7 @@ class DbServices {
 
   static Future<UserModel?> getUserData(String uid) async {
     try {
-      DocumentSnapshot doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      DocumentSnapshot doc = await usersRef.doc(uid).get();
       if (doc.exists) {
         return UserModel.fromDocument(doc);
       } else {
@@ -31,13 +33,18 @@ class DbServices {
   // -------------------- Daily Gratitude Entries -------------------
   static Future<void> addGratitudeEntry(GratitudeEntryModel entry) async {
     try {
-      CollectionReference entriesRef = FirebaseFirestore.instance
-          .collection('users')
-          .doc(entry.userId)
-          .collection('gratitude_entries');
-      await entriesRef.add(entry.toMap());
+      await gratitudeEntriesRef.add(entry.toMap());
     } catch (e) {
       throw Exception('Failed to add gratitude entry: $e');
     }
   }
+
+
+  static Query userGratitudeEntriesQuery(String userId) {
+    return gratitudeEntriesRef
+        .where('userId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true);
+  }
+
+
 }
