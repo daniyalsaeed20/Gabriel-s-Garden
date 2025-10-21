@@ -3,9 +3,12 @@ import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
+import 'package:gratitude_garden/models/streak_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
+import 'package:gratitude_garden/views/screens/streak_screen.dart';
 
 class GratitudeController extends GetxController {
   final TextEditingController gratitudeEntryTextController =
@@ -49,13 +52,16 @@ class GratitudeController extends GetxController {
         attachedFlower: flower.name,
       );
       await DbServices.addGratitudeEntry(entry);
+      await DbServices.addStreak(StreakModel(userId: entry.userId));
       gratitudeEntryTextController.clear();
       getTodayQuestion();
-      Get.snackbar(
-        'Success',
-        'Gratitude entry submitted successfully!',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Get.to(StreakPage());
+      // Get.put( NavController()).changeTabIndex(2);
+      // Get.snackbar(
+      //   'Success',
+      //   'Gratitude entry submitted successfully!',
+      //   snackPosition: SnackPosition.BOTTOM,
+      // );
     } catch (e) {
       Get.snackbar(
         'Error',

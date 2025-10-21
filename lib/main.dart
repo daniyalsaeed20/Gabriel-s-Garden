@@ -2,13 +2,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
-import 'package:gratitude_garden/views/screens/auth_screens/login_screen.dart';
+import 'package:gratitude_garden/views/screens/splash_screen.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  Get.put(AuthController(), permanent: true);
   runApp(const MyApp());
 }
 
@@ -26,7 +24,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Gratitude Garden',
         theme: AppTheme.lightTheme,
-        home: LoginScreen(),
+        home: SplashScreen(),
       ),
     );
   }

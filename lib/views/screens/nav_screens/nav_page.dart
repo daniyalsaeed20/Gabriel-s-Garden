@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/daily_gratitude_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/profile_screen.dart';
 
 class NavPage extends StatelessWidget {
   const NavPage({super.key});
@@ -18,7 +19,7 @@ class NavPage extends StatelessWidget {
           body: IndexedStack(
             index: navController.tabIndex,
             children: [
-              Center(child: Text('Profile Screen')),
+              ProfileScreen(),
               DailyGratitudeScreen(),
               GardenScreen(),
               Center(child: Text('Shared Screen')),
@@ -41,7 +42,7 @@ class NavPage extends StatelessWidget {
                 label: 'Daily Gratitude',
               ),
               BottomNavigationBarItem(
-                icon: Icon(CupertinoIcons.home),
+                icon: Icon(Icons.eco),
                 label: 'Garden',
               ),
               BottomNavigationBarItem(

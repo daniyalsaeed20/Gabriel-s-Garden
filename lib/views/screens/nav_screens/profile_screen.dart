@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
+import 'package:gratitude_garden/controllers/flower_controller.dart';
+import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/views/screens/streak_screen.dart';
+import 'package:gratitude_garden/views/widgets/custom_button.dart';
+
+class ProfileScreen extends StatelessWidget {
+  ProfileScreen({super.key});
+
+  final AuthController authController = Get.find<AuthController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Padding(
+        padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(height: 50.h),
+              // ------------------------- Profile Info Card ------------------------
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.07),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                width: double.infinity,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Opacity(
+                      opacity: 0.8,
+                      child: Image.asset(
+                        AppImages.garden,
+                        width: double.infinity,
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(24.r),
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 43,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondary,
+                            child: CircleAvatar(
+                              radius: 40,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.secondary,
+                              backgroundImage: AssetImage(AppImages.avatar),
+                            ),
+                          ),
+                          SizedBox(height: 16.h),
+                          Text(
+                            '${authController.userModel?.displayName}\'s Garden',
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                          SizedBox(height: 5.h),
+                          Text(
+                            'Growing gratitude, one flower at a time!',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+                          ),
+                          SizedBox(height: 8.h),
+                          GestureDetector(
+                            onTap: () => Get.to(() => StreakPage()),
+          
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.secondary,
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 5.h,
+                              ),
+                              child: Text(
+                                '2 Day Streak',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 10.h),
+              // ------------------------- My Flowers Card ------------------------
+              Card(
+                child: Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Opacity(
+                      opacity: 0.8,
+                      child: Image.asset(AppImages.flower10, height: 200.h),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(24.r),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'My Flower Collection',
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                          SizedBox(height: 10.h),
+                          Text(
+                            'You\'ve collected ${FlowerController.flowers.length} out of 50 unique gratitude flowers. Keep going!',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+                          ),
+                          SizedBox(height: 10.h),
+          
+                          LinearProgressIndicator(
+                            value: 10 / 50,
+                            minHeight: 8.h,
+                            borderRadius: BorderRadius.circular(50.r),
+                          ),
+                          SizedBox(height: 10.h),
+                          CustomButton(
+                            buttonText: 'View My Flowers',
+                            buttonColor: Theme.of(
+                              context,
+                            ).colorScheme.primary.withOpacity(0.7),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: ()=> Get.find<AuthController>().signOut(),
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal:24.r,vertical: 16.r),
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, color: Colors.redAccent),
+                        SizedBox(width: 20.w),
+                        Text(
+                          'Log out',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyLarge?.copyWith(color: Colors.redAccent),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

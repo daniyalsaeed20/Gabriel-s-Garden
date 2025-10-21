@@ -43,9 +43,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           borderRadius: BorderRadius.circular(10.r),
           borderSide: BorderSide(color: widget.borderColor ?? Theme.of(context).colorScheme.outline),
         );
-    return TextFormField(
+    return TextFormField( 
       maxLines: null,
-      minLines: widget.minLines??1,
+      minLines: widget.isPassword?null:widget.minLines??1,
       obscureText: widget.obscureText,
       keyboardType: widget.keyboardType,
       decoration: InputDecoration(
