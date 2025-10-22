@@ -1,6 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_ui_firestore/firebase_ui_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
@@ -11,6 +12,7 @@ class GardenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AuthController authController = Get.find<AuthController>();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -26,26 +28,42 @@ class GardenScreen extends StatelessWidget {
             ),
           ),
           Image.asset(
-              AppImages.garden,
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
-            ),
+            AppImages.garden,
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: FirestoreListView(
-                    query: DbServices.userGratitudeEntriesQuery(
-                      FirebaseAuth.instance.currentUser!.uid,
-                    ),
-                    itemBuilder: (context, snapshot) {
-                      final GratitudeEntryModel entry =
-                          GratitudeEntryModel.fromDocumentSnapshot(snapshot);
-                      return GratitudeCard(gratitude:entry);
-                    },
-                  ),
+                  child: 
+                  // FutureBuilder(
+                  //   future: DbServices.getMyGarden(
+                  //     FirebaseAuth.instance.currentUser!.uid,
+                  //   ),
+                  //   builder: (context, asyncSnapshot) {
+                  //     if (asyncSnapshot.hasData) {
+                  //       final GardenModel garden = asyncSnapshot.data!;
+                  //       return 
+                        FirestoreListView(
+                          query: DbServices.gratitudeEntriesQuery(
+                            gardenId: authController.userModel?.myGardenId??'',
+                          ),
+                          itemBuilder: (context, snapshot) {
+                            final GratitudeEntryModel entry =
+                                GratitudeEntryModel.fromDocumentSnapshot(
+                                  snapshot,
+                                );
+                            return GratitudeCard(gratitude: entry);
+                          },
+                        )
+                  //       ;
+                  //     }
+                  //     return Center(child: CircularProgressIndicator());
+                  //   },
+                  // ),
                 ),
               ],
             ),
@@ -55,4 +73,3 @@ class GardenScreen extends StatelessWidget {
     );
   }
 }
-

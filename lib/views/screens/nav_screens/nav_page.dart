@@ -5,6 +5,7 @@ import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/daily_gratitude_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/profile_screen.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/shared_garden_screen.dart';
 
 class NavPage extends StatelessWidget {
   const NavPage({super.key});
@@ -22,8 +23,8 @@ class NavPage extends StatelessWidget {
               ProfileScreen(),
               DailyGratitudeScreen(),
               GardenScreen(),
-              Center(child: Text('Shared Screen')),
-              Center(child: Text('Refferal Screen')),
+              SharedGardenScreen(),
+              Center(child: Text('Coming soon...')),
             ],
           ),
 

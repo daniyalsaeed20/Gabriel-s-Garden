@@ -24,7 +24,7 @@ class CustomTextFormField extends StatefulWidget {
   final IconData? prefixIcon;
   final TextInputType? keyboardType;
   final bool isPassword;
-  bool obscureText = false;
+  bool obscureText = true;
   final Color? fillColor;
   final Color? borderColor;
   final int? minLines;
@@ -36,15 +36,15 @@ class CustomTextFormField extends StatefulWidget {
 class _CustomTextFormFieldState extends State<CustomTextFormField> {
   @override
   Widget build(BuildContext context) {
-    if (widget.isPassword && widget.obscureText == false) {
-      widget.obscureText = true;
+    if (!widget.isPassword) {
+      widget.obscureText = false;
     }
     var inputBorder = OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
           borderSide: BorderSide(color: widget.borderColor ?? Theme.of(context).colorScheme.outline),
         );
     return TextFormField( 
-      maxLines: null,
+      maxLines:  widget.isPassword?1:null,
       minLines: widget.isPassword?null:widget.minLines??1,
       obscureText: widget.obscureText,
       keyboardType: widget.keyboardType,

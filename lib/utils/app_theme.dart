@@ -74,13 +74,13 @@ class AppTheme {
         fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
 
-        color: Color(0xFF6A60A9),
+        color: Color(0xFF565D6D),
       ),
       labelSmall: GoogleFonts.courgette(
         fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
 
-        color: Color(0xFF6A60A9),
+        color: Color(0xFF565D6D),
       ),
     ),
 

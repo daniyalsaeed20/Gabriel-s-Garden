@@ -6,6 +6,7 @@ import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
+import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
@@ -45,19 +46,7 @@ class ProfileScreen extends StatelessWidget {
                       padding: EdgeInsets.all(24.r),
                       child: Column(
                         children: [
-                          CircleAvatar(
-                            radius: 43,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.secondary,
-                            child: CircleAvatar(
-                              radius: 40,
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.secondary,
-                              backgroundImage: AssetImage(AppImages.avatar),
-                            ),
-                          ),
+                          UserAvatar(),
                           SizedBox(height: 16.h),
                           Text(
                             '${authController.userModel?.displayName}\'s Garden',

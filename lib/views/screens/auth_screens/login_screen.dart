@@ -48,6 +48,7 @@ class LoginScreen extends StatelessWidget {
                         validator: AppValidators.validatePassword,
                         labelText: 'Password',
                         prefixIcon: Icons.lock_outline,
+                        isPassword: true,
                       ),
                       SizedBox(height: 30.h),
                       GetBuilder<AuthController>(

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gratitude_garden/controllers/nav_controller.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/models/streak_model.dart';
@@ -51,7 +51,10 @@ class GratitudeController extends GetxController {
         userId: FirebaseAuth.instance.currentUser?.uid,
         attachedFlower: flower.name,
       );
-      await DbServices.addGratitudeEntry(entry);
+      await DbServices.addGratitudeEntry(
+        gardenId: Get.find<AuthController>().userModel?.myGardenId ?? '',
+        entry: entry,
+      );
       await DbServices.addStreak(StreakModel(userId: entry.userId));
       gratitudeEntryTextController.clear();
       getTodayQuestion();

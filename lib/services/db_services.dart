@@ -1,18 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/models/streak_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/utils/app_extentions.dart';
 
 class DbServices {
-  static  CollectionReference usersRef = FirebaseFirestore.instance
-      .collection('users');
-  static CollectionReference gratitudeEntriesRef = FirebaseFirestore.instance
-      .collection('gratitude_entries');
+  static CollectionReference usersRef = FirebaseFirestore.instance.collection(
+    'users',
+  );
+  static CollectionReference gardenRef = FirebaseFirestore.instance.collection(
+    'garden',
+  );
 
-  static CollectionReference streakRef(String userId){
-    return usersRef.doc(userId)
-      .collection('streak');
+  static CollectionReference gratitudeEntriesRef(String gardenId) {
+    return gardenRef.doc(gardenId).collection('gratitude_entries');
+  }
+
+  static CollectionReference streakRef(String userId) {
+    return usersRef.doc(userId).collection('streak');
   }
   // -------------------- User Data Management -------------------
 
@@ -21,6 +27,17 @@ class DbServices {
       await usersRef.doc(user.uid).set(user.toMap());
     } catch (e) {
       throw Exception('Failed to add user data: $e');
+    }
+  }
+
+  static Future<void> updateUserGardenId({
+    required String userId,
+    required String gardenId,
+  }) async {
+    try {
+      await usersRef.doc(userId).update({myGardenIdKey: gardenId});
+    } catch (e) {
+      throw Exception('Failed to update user data: $e');
     }
   }
 
@@ -37,31 +54,91 @@ class DbServices {
     }
   }
 
-  // -------------------- Daily Gratitude Entries -------------------
-  static Future<void> addGratitudeEntry(GratitudeEntryModel entry) async {
+  // -------------------- Garden Management -------------------
+
+  static Future<DocumentReference> addGarden(String userId) async {
     try {
-      await gratitudeEntriesRef.add(entry.toMap());
+      DocumentReference result = await gardenRef.add(
+        GardenModel(
+          ownerId: userId,
+          participantsList: [userId],
+          gratitudeTurn: userId,
+        ).toMap(),
+      );
+      return result;
+    } catch (e) {
+      throw Exception('Failed to add garden data: $e');
+    }
+  }
+
+  static Future<GardenModel?> getMyGarden(String uid) async {
+    try {
+      QuerySnapshot snap = await gardenRef
+          .where('ownerId', isEqualTo: uid)
+          .get();
+      if (snap.docs.isNotEmpty) {
+        return GardenModel.fromDocumentSnapshot(snap.docs.first);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      throw Exception('Failed to get garden data: $e');
+    }
+  }
+
+  static Future<List<GardenModel>?> getFriendsGardens({required String userId}) async {
+    try {
+      QuerySnapshot snap = await gardenRef
+          .where('ownerId', isNotEqualTo: userId)
+          .where('participantsList', arrayContains: userId)
+          .get();
+      if (snap.docs.isNotEmpty) {
+        return snap.docs.map((e)=> GardenModel.fromDocumentSnapshot(e)).toList() ;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      throw Exception('Failed to get shared gardens: $e');
+    }
+  }
+  
+  static Future<GardenModel?> getGarden({required String gardenId}) async {
+    try {
+      DocumentSnapshot doc = await gardenRef.doc(gardenId).get();
+      if (doc.exists) {
+        return GardenModel.fromDocumentSnapshot(doc);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      throw Exception('Failed to get garden data: $e');
+    }
+  }
+
+  // -------------------- Daily Gratitude Entries -------------------
+  static Future<void> addGratitudeEntry({
+    required String gardenId,
+    required GratitudeEntryModel entry,
+  }) async {
+    try {
+      await gratitudeEntriesRef(gardenId).add(entry.toMap());
     } catch (e) {
       throw Exception('Failed to add gratitude entry: $e');
     }
   }
 
-
-  static Query userGratitudeEntriesQuery(String userId) {
-    return gratitudeEntriesRef
-        .where('userId', isEqualTo: userId)
-        .orderBy('createdAt', descending: true);
+  static Query gratitudeEntriesQuery({required String gardenId}) {
+    return gratitudeEntriesRef(gardenId).orderBy('createdAt', descending: true);
   }
 
   // -------------------- Daily Streak -------------------
   static Future<void> addStreak(StreakModel streakModel) async {
     try {
-      await streakRef(streakModel.userId??'').doc(Timestamp.now().toStringDateOnly).set(streakModel.toMap());
+      await streakRef(
+        streakModel.userId ?? '',
+      ).doc(Timestamp.now().toStringDateOnly).set(streakModel.toMap());
     } catch (e) {
       throw Exception('Failed to add streak: $e');
     }
   }
-
-
-
 }
