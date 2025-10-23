@@ -5,6 +5,7 @@ import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/helpers.dart';
+import 'package:gratitude_garden/views/screens/select_avatar_screen.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
@@ -49,12 +50,32 @@ class ProfileScreen extends StatelessWidget {
                       padding: EdgeInsets.all(24.r),
                       child: Column(
                         children: [
-                          UserAvatar(
-                            avatarPath:
-                                avatarsList[authController
-                                        .userModel
-                                        ?.avatarIndex ??
-                                    0],
+                          Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 10, right: 10),
+                                child: UserAvatar(
+                                  avatarPath:
+                                      avatarsList[authController
+                                              .userModel
+                                              ?.avatarIndex ??
+                                          0],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => Get.to(
+                                  () => AvatarSelectionScreen(
+                                    user: authController.userModel!,
+                                  ),
+                                ),
+                              
+                                icon: Icon(
+                                  Icons.edit_square,
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                ),
+                              ),
+                            ],
                           ),
                           SizedBox(height: 16.h),
                           Text(
@@ -82,14 +103,16 @@ class ProfileScreen extends StatelessWidget {
                                 vertical: 5.h,
                               ),
                               child: FutureBuilder(
-                                future: getStreakData(authController.userModel?.uid??''),
+                                future: getStreakData(
+                                  authController.userModel?.uid ?? '',
+                                ),
                                 builder: (context, asyncSnapshot) {
                                   return Text(
-                                    '${asyncSnapshot.data?.$1??0} Day Streak',
+                                    '${asyncSnapshot.data?.$1 ?? 0} Day Streak',
                                     style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(fontSize: 12.sp),
                                   );
-                                }
+                                },
                               ),
                             ),
                           ),
@@ -173,7 +196,4 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
 }
