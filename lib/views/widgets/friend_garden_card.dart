@@ -1,26 +1,27 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
+import 'package:gratitude_garden/models/user_model.dart';
+import 'package:gratitude_garden/utils/app_extentions.dart';
+import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
 class FriendGardenCard extends StatelessWidget {
-  const FriendGardenCard(
-   this.gardenModel,
-    {
+  const FriendGardenCard({
+    required this.garden,
+    required this.owner,
     super.key,
   });
 
-  final GardenModel gardenModel;
+  final GardenModel garden;
+  final UserModel owner;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: Theme.of(
-            context,
-          ).colorScheme.primary.withOpacity(0.07),
+          color: Theme.of(context).colorScheme.primary.withOpacity(0.07),
         ),
         borderRadius: BorderRadius.circular(16.r),
       ),
@@ -30,32 +31,34 @@ class FriendGardenCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          UserAvatar(radius: 30.r),
+          UserAvatar(
+            avatarPath: avatarsList[owner.avatarIndex??0],
+            radius: 30.r),
           Text(
-            'Anya',
+            owner.displayName ?? '',
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
-          Text(
-            'Last Entry: 2 days ago',
-            style: Theme.of(context).textTheme.labelSmall,
-            textAlign: TextAlign.center,
-          ),
+          if (garden.lastEntryAt != null)
+            Text(
+              'Last Entry: ${garden.lastEntryAt!.timeAgo()}',
+              style: Theme.of(context).textTheme.labelSmall,
+              textAlign: TextAlign.center,
+            ),
           SizedBox(height: 5.h),
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.secondary,
               borderRadius: BorderRadius.circular(16.r),
             ),
-            padding: EdgeInsets.symmetric(
-              horizontal: 20.w,
-              vertical: 3.h,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
             child: Text(
-              '${gardenModel.gratitudeTurnName}\'s turn',
+              '${garden.gratitudeTurnName}\'s turn',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
             ),
           ),

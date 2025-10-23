@@ -1,6 +1,7 @@
 class AppImages {
   static const String ai = 'assets/images/ai.png';
-  static const String avatar = 'assets/images/avatar.jpg';
+  static const String avatar1 = 'assets/images/avatars/avatar_1.jpg';
+  static const String avatar2 = 'assets/images/avatars/avatar_2.jpeg';
   static const String sky = 'assets/images/sky.png';
   static const String skyWhite = 'assets/images/sky_white.png';
   static const String garden = 'assets/images/garden.png';

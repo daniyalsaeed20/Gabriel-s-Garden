@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/daily_gratitude_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
@@ -21,7 +22,7 @@ class NavPage extends StatelessWidget {
             index: navController.tabIndex,
             children: [
               ProfileScreen(),
-              DailyGratitudeScreen(),
+              DailyGratitudeScreen(gardenId: Get.find<AuthController>().userModel?.myGardenId ?? '',),
               GardenScreen(),
               SharedGardenScreen(),
               Center(child: Text('Coming soon...')),

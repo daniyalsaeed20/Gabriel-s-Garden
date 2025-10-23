@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
@@ -26,7 +27,9 @@ class ProfileScreen extends StatelessWidget {
               // ------------------------- Profile Info Card ------------------------
               Container(
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.07),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withOpacity(0.07),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 width: double.infinity,
@@ -46,7 +49,13 @@ class ProfileScreen extends StatelessWidget {
                       padding: EdgeInsets.all(24.r),
                       child: Column(
                         children: [
-                          UserAvatar(),
+                          UserAvatar(
+                            avatarPath:
+                                avatarsList[authController
+                                        .userModel
+                                        ?.avatarIndex ??
+                                    0],
+                          ),
                           SizedBox(height: 16.h),
                           Text(
                             '${authController.userModel?.displayName}\'s Garden',
@@ -62,7 +71,7 @@ class ProfileScreen extends StatelessWidget {
                           SizedBox(height: 8.h),
                           GestureDetector(
                             onTap: () => Get.to(() => StreakPage()),
-          
+
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Theme.of(context).colorScheme.secondary,
@@ -72,11 +81,15 @@ class ProfileScreen extends StatelessWidget {
                                 horizontal: 20.w,
                                 vertical: 5.h,
                               ),
-                              child: Text(
-                                '2 Day Streak',
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+                              child: FutureBuilder(
+                                future: getStreakData(authController.userModel?.uid??''),
+                                builder: (context, asyncSnapshot) {
+                                  return Text(
+                                    '${asyncSnapshot.data?.$1??0} Day Streak',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(fontSize: 12.sp),
+                                  );
+                                }
                               ),
                             ),
                           ),
@@ -113,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
                             ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
                           ),
                           SizedBox(height: 10.h),
-          
+
                           LinearProgressIndicator(
                             value: 10 / 50,
                             minHeight: 8.h,
@@ -133,19 +146,21 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: ()=> Get.find<AuthController>().signOut(),
+                onTap: () => Get.find<AuthController>().signOut(),
                 child: Card(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal:24.r,vertical: 16.r),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.r,
+                      vertical: 16.r,
+                    ),
                     child: Row(
                       children: [
                         Icon(Icons.logout, color: Colors.redAccent),
                         SizedBox(width: 20.w),
                         Text(
                           'Log out',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyLarge?.copyWith(color: Colors.redAccent),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(color: Colors.redAccent),
                         ),
                       ],
                     ),
@@ -158,4 +173,7 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+
+
+
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 
 class SharedGardenOverviewCard extends StatelessWidget {
-  const SharedGardenOverviewCard({super.key});
+  const SharedGardenOverviewCard(this.myGarden,{super.key});
+  final GardenModel myGarden;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class SharedGardenOverviewCard extends StatelessWidget {
                 'Total Flowers:',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              Text('124', style: Theme.of(context).textTheme.bodyMedium),
+              Text('${myGarden.totalEntries??0}', style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
           SizedBox(height: 8.h),
@@ -45,7 +47,7 @@ class SharedGardenOverviewCard extends StatelessWidget {
                 'All Participants:',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              Text('5', style: Theme.of(context).textTheme.bodyMedium),
+              Text((myGarden.participantsList?.length??0).toString(), style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
           SizedBox(height: 16.h),

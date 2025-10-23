@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/services/auth_services.dart';
 import 'package:gratitude_garden/services/db_services.dart';
@@ -103,7 +104,12 @@ class AuthController extends GetxController {
           email: user.email ?? '',
         ),
       );
-      DocumentReference gardenRef = await DbServices.addGarden(user.uid);
+      DocumentReference gardenRef = await DbServices.addGarden(GardenModel(
+          ownerId: user.uid,
+          participantsList: [user.uid],
+          gratitudeTurn: user.uid,
+          gratitudeTurnName: user.displayName ?? ''
+        ));
       await DbServices.updateUserGardenId(
         userId: user.uid,
         gardenId: gardenRef.id,

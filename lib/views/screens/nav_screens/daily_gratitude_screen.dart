@@ -13,7 +13,9 @@ import 'package:gratitude_garden/views/widgets/daily_question_card.dart';
 import 'package:gratitude_garden/views/widgets/flower_avatar.dart';
 
 class DailyGratitudeScreen extends StatelessWidget {
-  DailyGratitudeScreen({super.key});
+  DailyGratitudeScreen({super.key, required this.gardenId});
+
+  final String gardenId;
 
   final GratitudeController gratitudeController = Get.put(
     GratitudeController(),
@@ -24,6 +26,7 @@ class DailyGratitudeScreen extends StatelessWidget {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
+    print(gardenId);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -120,7 +123,8 @@ class DailyGratitudeScreen extends StatelessWidget {
                             onTap: () {
                               if (_formKey.currentState!.validate()) {
                                 gratitudeController.submitGratitude(
-                                  flowerController.selectedFlower,
+                                  flower: flowerController.selectedFlower,
+                                  gardenId: gardenId,
                                 );
                               }
                             },

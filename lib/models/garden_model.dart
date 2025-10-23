@@ -7,10 +7,10 @@ class GardenModel {
   List<String>? participantsList;
   String? gratitudeTurn;
   String? gratitudeTurnName;
-  DateTime? lastGratitudeTurnChangedAt;
+  Timestamp? lastGratitudeTurnChangedAt;
   String? lastEntryBy;
-  DateTime? lastEntryAt;
-
+  Timestamp? lastEntryAt;
+  int? totalEntries;
 
   GardenModel({
     this.id,
@@ -22,6 +22,7 @@ class GardenModel {
     this.lastGratitudeTurnChangedAt,
     this.lastEntryBy,
     this.lastEntryAt,
+    this.totalEntries,
   });
 
   Map<String, dynamic> toMap() {
@@ -31,9 +32,22 @@ class GardenModel {
       'participantsList': participantsList,
       'gratitudeTurn': gratitudeTurn,
       'gratitudeTurnName': gratitudeTurnName,
-      'lastGratitudeTurnChangedAt': lastGratitudeTurnChangedAt ?? DateTime.now(),
+      'lastGratitudeTurnChangedAt':
+          lastGratitudeTurnChangedAt ?? Timestamp.now(),
       'lastEntryBy': lastEntryBy,
       'lastEntryAt': lastEntryAt,
+      'totalEntries': totalEntries,
+    };
+  }
+  Map<String, dynamic> toMapForLastEntry() {
+    return {
+      'gratitudeTurn': gratitudeTurn,
+      'gratitudeTurnName': gratitudeTurnName,
+      'lastGratitudeTurnChangedAt':
+          lastGratitudeTurnChangedAt ?? DateTime.now(),
+      'lastEntryBy': lastEntryBy,
+      'lastEntryAt': lastEntryAt,
+     
     };
   }
 
@@ -43,12 +57,13 @@ class GardenModel {
       id: doc.id,
       ownerId: docData['ownerId'],
       createdAt: docData['createdAt'] as Timestamp?,
-      participantsList: docData['participantsList'],
+      participantsList: List<String>.from(docData['participantsList'] ?? []),
       gratitudeTurn: docData['gratitudeTurn'],
       gratitudeTurnName: docData['gratitudeTurnName'],
-      lastGratitudeTurnChangedAt: docData['lastGratitudeTurnChangedAt'],
+      lastGratitudeTurnChangedAt: docData['lastGratitudeTurnChangedAt'] as Timestamp?,
       lastEntryBy: docData['lastEntryBy'],
-      lastEntryAt: docData['lastEntryAt'],
+      lastEntryAt: docData['lastEntryAt'] as Timestamp?,
+      totalEntries: docData['totalEntries'] ?? 0,
     );
   }
 }

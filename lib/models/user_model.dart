@@ -5,6 +5,7 @@ class UserModel {
   String? email;
   String? displayName;
   String? profilePic;
+  int? avatarIndex;
   String? phoneNumber;
   String? myGardenId;
   List<String>? unlockedFlowers;
@@ -14,6 +15,7 @@ class UserModel {
     this.email,
     this.displayName,
     this.profilePic,
+    this.avatarIndex,
     this.phoneNumber,
     this.myGardenId,
     this.unlockedFlowers,
@@ -27,6 +29,7 @@ class UserModel {
       email: docData['email'],
       displayName: docData['displayName'],
       profilePic: docData['profilePic'],
+      avatarIndex: docData['avatarIndex']??0,
       phoneNumber: docData['phoneNumber'],
       myGardenId: docData[myGardenIdKey],
       unlockedFlowers: List<String>.from(docData['unlockedFlowers'] ?? []),
@@ -40,6 +43,7 @@ class UserModel {
       'email': email,
       'displayName': displayName,
       'profilePic': profilePic,
+      'avatarIndex': avatarIndex??0,
       'phoneNumber': phoneNumber,
       myGardenIdKey : myGardenId,
       'unlockedFlowers': unlockedFlowers,

@@ -7,10 +7,11 @@ extension DateExtentions on Timestamp{
  String get toWeekDay => DateFormat('EEEE').format(toDate());
 }
 
-extension TimeAgo on DateTime {
+extension TimestampExtensions on Timestamp {
   String timeAgo() {
+    final dateTime = toDate();
     final now = DateTime.now();
-    final diff = now.difference(this);
+    final diff = now.difference(dateTime);
 
     if (diff.inSeconds < 60) {
       return "just now";
@@ -32,23 +33,25 @@ extension TimeAgo on DateTime {
     }
   }
 
-  /// Optional: If the time difference is too small, show time instead of "ago"
+  /// If it's too close, show time instead of "ago"
   String timeOrDate() {
+    final dateTime = toDate();
     final now = DateTime.now();
-    final diff = now.difference(this);
+    final diff = now.difference(dateTime);
 
     if (diff.inHours < 12) {
-      // show time like 10:30 AM
-      final hour = this.hour % 12 == 0 ? 12 : this.hour % 12;
-      final minute = this.minute.toString().padLeft(2, '0');
-      final period = this.hour >= 12 ? 'PM' : 'AM';
+      // Show time like 10:30 AM
+      final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
+      final minute = dateTime.minute.toString().padLeft(2, '0');
+      final period = dateTime.hour >= 12 ? 'PM' : 'AM';
       return "$hour:$minute $period";
     } else if (diff.inDays < 7) {
-      // show "3 days ago"
       return timeAgo();
     } else {
-      // show actual date
-      return "${this.day.toString().padLeft(2, '0')}/${this.month.toString().padLeft(2, '0')}/${this.year}";
+      // Show actual date
+      return "${dateTime.day.toString().padLeft(2, '0')}/"
+             "${dateTime.month.toString().padLeft(2, '0')}/"
+             "${dateTime.year}";
     }
   }
 }

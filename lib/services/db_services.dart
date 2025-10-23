@@ -56,14 +56,10 @@ class DbServices {
 
   // -------------------- Garden Management -------------------
 
-  static Future<DocumentReference> addGarden(String userId) async {
+  static Future<DocumentReference> addGarden(GardenModel garden) async {
     try {
       DocumentReference result = await gardenRef.add(
-        GardenModel(
-          ownerId: userId,
-          participantsList: [userId],
-          gratitudeTurn: userId,
-        ).toMap(),
+       garden.toMap(),
       );
       return result;
     } catch (e) {
@@ -71,25 +67,20 @@ class DbServices {
     }
   }
 
-  static Future<GardenModel?> getMyGarden(String uid) async {
+  static Future<void> updateGardenLastEntry({required String gardenId, required GardenModel garden}) async {
     try {
-      QuerySnapshot snap = await gardenRef
-          .where('ownerId', isEqualTo: uid)
-          .get();
-      if (snap.docs.isNotEmpty) {
-        return GardenModel.fromDocumentSnapshot(snap.docs.first);
-      } else {
-        return null;
-      }
+      await gardenRef.doc(gardenId).update(
+       {...garden.toMapForLastEntry(),'totalEntries': FieldValue.increment(1)}
+
+      );
     } catch (e) {
-      throw Exception('Failed to get garden data: $e');
+      throw Exception('Failed to add garden data: $e');
     }
   }
 
-  static Future<List<GardenModel>?> getFriendsGardens({required String userId}) async {
+  static Future<List<GardenModel>?> getMySharedGardens({required String userId}) async {
     try {
       QuerySnapshot snap = await gardenRef
-          .where('ownerId', isNotEqualTo: userId)
           .where('participantsList', arrayContains: userId)
           .get();
       if (snap.docs.isNotEmpty) {
@@ -114,7 +105,7 @@ class DbServices {
       throw Exception('Failed to get garden data: $e');
     }
   }
-
+  
   // -------------------- Daily Gratitude Entries -------------------
   static Future<void> addGratitudeEntry({
     required String gardenId,
@@ -137,6 +128,17 @@ class DbServices {
       await streakRef(
         streakModel.userId ?? '',
       ).doc(Timestamp.now().toStringDateOnly).set(streakModel.toMap());
+    } catch (e) {
+      throw Exception('Failed to add streak: $e');
+    }
+  }
+
+  static Future<bool> hasTodayStreak(String userId) async {
+    try {
+      final result = await streakRef(
+        userId,
+      ).where('stringDate',isEqualTo: Timestamp.now().toStringDateOnly).count().get();
+      return (result.count??0)>0;
     } catch (e) {
       throw Exception('Failed to add streak: $e');
     }
