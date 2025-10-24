@@ -13,6 +13,8 @@ class AppImages {
   static const String flower8 = 'assets/images/flower_images/Dahlia.png';
   static const String flower9 = 'assets/images/flower_images/Zinnia.jpg';
   static const String flower10 = 'assets/images/flower_images/Cherry Blossom.jpg';
+  static const String flowerPetalsFalling = 'assets/animations/flower_petals_falling.gif';
+  static const String flowerBackground = 'assets/images/flower_background.jpeg';
   static const String avatar1 = 'assets/images/avatars/avatar_1.jpg';
   static const String avatar2 = 'assets/images/avatars/avatar_2.jpeg';
   static const String avatar3 = 'assets/images/avatars/avatar_3.jpeg';

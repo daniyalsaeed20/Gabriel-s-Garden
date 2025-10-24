@@ -13,7 +13,7 @@ class GratitudeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final FlowerModel flower = FlowerController.flowers
+    final FlowerModel flower = FlowerController.allFlowers
                           .firstWhere((x) => x.name == gratitude.attachedFlower);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

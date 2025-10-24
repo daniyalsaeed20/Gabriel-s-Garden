@@ -5,6 +5,7 @@ import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/helpers.dart';
+import 'package:gratitude_garden/views/screens/my_flowers_screen.dart';
 import 'package:gratitude_garden/views/screens/select_avatar_screen.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
@@ -69,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
                                     user: authController.userModel!,
                                   ),
                                 ),
-                              
+
                                 icon: Icon(
                                   Icons.edit_square,
                                   color: Theme.of(context).colorScheme.tertiary,
@@ -143,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 10.h),
                           Text(
-                            'You\'ve collected ${FlowerController.flowers.length} out of 50 unique gratitude flowers. Keep going!',
+                            'You\'ve collected ${FlowerController.allFlowers.length} out of 50 unique gratitude flowers. Keep going!',
                             style: Theme.of(
                               context,
                             ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
@@ -161,6 +162,13 @@ class ProfileScreen extends StatelessWidget {
                             buttonColor: Theme.of(
                               context,
                             ).colorScheme.primary.withOpacity(0.7),
+                            onTap: () async {
+                              final a = await getStreakData(
+                                authController.userModel?.uid ?? '',
+                              );
+
+                              Get.to(() => MyFlowersScreen(streak: a.$1));
+                            },
                           ),
                         ],
                       ),

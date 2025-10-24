@@ -40,6 +40,16 @@ class DbServices {
       throw Exception('Failed to update user data: $e');
     }
   }
+  static Future<void> updateUserUnlockedFlowers({
+    required String userId,
+    required String newFlowerId,
+  }) async {
+    try {
+      await usersRef.doc(userId).update({unlockedFlowersKey: FieldValue.arrayUnion([newFlowerId])});
+    } catch (e) {
+      throw Exception('Failed to update user data: $e');
+    }
+  }
 
   static Future<UserModel?> getUserData(String uid) async {
     try {

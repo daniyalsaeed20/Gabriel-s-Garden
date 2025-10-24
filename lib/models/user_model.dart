@@ -32,7 +32,7 @@ class UserModel {
       avatarIndex: docData['avatarIndex']??0,
       phoneNumber: docData['phoneNumber'],
       myGardenId: docData[myGardenIdKey],
-      unlockedFlowers: List<String>.from(docData['unlockedFlowers'] ?? []),
+      unlockedFlowers: List<String>.from(docData[unlockedFlowersKey] ?? []),
     );
   }
 
@@ -46,9 +46,10 @@ class UserModel {
       'avatarIndex': avatarIndex??0,
       'phoneNumber': phoneNumber,
       myGardenIdKey : myGardenId,
-      'unlockedFlowers': unlockedFlowers,
+      unlockedFlowersKey: unlockedFlowers,
     };
   }
 
 }
   final myGardenIdKey = 'myGardenId';
+  final unlockedFlowersKey = 'unlockedFlowers';

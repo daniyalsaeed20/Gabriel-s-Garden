@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/gratitude_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
@@ -22,11 +23,20 @@ class DailyGratitudeScreen extends StatelessWidget {
     permanent: true,
   );
   final FlowerController flowerController = Get.put(FlowerController());
+  final AuthController authController = Get.find<AuthController>();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
-    print(gardenId);
+    final unlockedFlowers = FlowerController.allFlowers
+        .where(
+          (e) =>
+              authController.userModel?.unlockedFlowers?.contains(
+                FlowerController.allFlowers.indexOf(e).toString(),
+              ) ??
+              false,
+        )
+        .toList();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -88,6 +98,14 @@ class DailyGratitudeScreen extends StatelessWidget {
                                     minLines: 5,
                                   ),
                                   SizedBox(height: 30),
+                                  // -------------------- Unlocked Flowers --------------------
+                                  Text(
+                                    'Attach Flower',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                  SizedBox(height: 10.h),
                                   SizedBox(
                                     height: 90,
                                     child: ListView.separated(
@@ -95,11 +113,10 @@ class DailyGratitudeScreen extends StatelessWidget {
                                       separatorBuilder: (context, index) =>
                                           SizedBox(width: 5),
                                       scrollDirection: Axis.horizontal,
-                                      itemCount:
-                                          FlowerController.flowers.length,
+                                      itemCount: unlockedFlowers.length,
                                       itemBuilder: (context, index) {
                                         final FlowerModel flower =
-                                            FlowerController.flowers[index];
+                                            unlockedFlowers[index];
                                         return FlowerAvatar(
                                           flower: flower,
                                           onTap: () => flowerController

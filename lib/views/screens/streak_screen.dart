@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
+import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -39,6 +40,9 @@ class _StreakPageState extends State<StreakPage> {
       streakCount = a;
       weekStreak = [...b];
     });
+
+    final flowerController = Get.put(FlowerController());
+    flowerController.checkAndUnlockFlower(streakCount);
   }
 
   Widget buildWeekBar() {

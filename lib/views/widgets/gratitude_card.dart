@@ -14,7 +14,7 @@ class GratitudeCard extends StatelessWidget {
   final GratitudeEntryModel gratitude;
   @override
   Widget build(BuildContext context) {
-    FlowerModel flower = FlowerController.flowers.firstWhere(
+    FlowerModel flower = FlowerController.allFlowers.firstWhere(
       (x) => x.name == gratitude.attachedFlower,
     );
     return GestureDetector(
