@@ -42,7 +42,8 @@ class SignUpScreen extends StatelessWidget {
                         validator: AppValidators.validateFullName,
                         labelText: 'Full Name',
                         prefixIcon: Icons.person_outline,
-                        keyboardType: TextInputType.name,
+                        keyboardType: TextInputType.text,
+                        textCapitalization: TextCapitalization.words,
                       ),
                       SizedBox(height: 12.h),
                       CustomTextFormField(

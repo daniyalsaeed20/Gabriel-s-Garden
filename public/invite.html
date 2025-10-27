@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Extract code from URL
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+
+    // Try to open the app
+    window.location.href = `gratitudegarden://invite?code=${code}`;
+
+    // Fallback to Play Store if not installed
+    setTimeout(() => {
+      window.location.href = 'https://play.google.com/store/apps/details?id=com.yourapp.package';
+    }, 2000);
+  </script>
+</head>
+<body>
+  <p>Opening your app...</p>
+</body>
+</html>

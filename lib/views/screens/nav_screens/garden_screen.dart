@@ -5,10 +5,12 @@ import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/gratitude_card.dart';
 
 class GardenScreen extends StatelessWidget {
-  const GardenScreen({super.key});
+  const GardenScreen({super.key,  this.gardenId});
+  final String? gardenId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +37,14 @@ class GardenScreen extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
+
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if(ownersName!=null)
+                ...{
+                 CustomAppBar(title: '$ownersName\'s Garden'),
+                          Divider(color: Theme.of(context).colorScheme.outline),
+                    }  ,   
                 Expanded(
                   child: 
                   // FutureBuilder(

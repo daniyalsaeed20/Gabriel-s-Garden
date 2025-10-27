@@ -1,20 +1,38 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/shared_garden_controller.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/services/auth_services.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/views/screens/auth_screens/login_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/nav_page.dart';
+import 'package:gratitude_garden/views/screens/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthController extends GetxController {
   UserModel? userModel;
+  String? fullName;
 
   // listen to auth state changes in initialization
   @override
   void onInit() {
     super.onInit();
+    _handleAuthFlow();
+  }
+
+  Future<void> _handleAuthFlow() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+
+    // 🌀 Show onboarding first if user hasn’t seen it
+    if (!hasSeenOnboarding) {
+      Get.offAll(() => const OnboardingPage());
+      return;
+    }
+
+    // 🔥 Listen to Firebase Auth changes
     FirebaseAuth.instance.authStateChanges().listen((User? user) async {
       if (user == null) {
         Get.offAll(() => LoginScreen());
@@ -32,6 +50,11 @@ class AuthController extends GetxController {
     });
   }
 
+  Future<void> markOnboardingComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('hasSeenOnboarding', true);
+  }
+
   bool isLoading = false;
 
   Future<void> signUp({
@@ -42,6 +65,7 @@ class AuthController extends GetxController {
     try {
       isLoading = true;
       update();
+      this.fullName = fullName;
       await AuthServices.signUp(
         fullName: fullName,
         email: email,
@@ -100,20 +124,25 @@ class AuthController extends GetxController {
       await DbServices.addUserData(
         UserModel(
           uid: user.uid,
-          displayName: user.displayName ?? '',
+          displayName: user.displayName ?? fullName ?? '',
           email: user.email ?? '',
         ),
       );
-      DocumentReference gardenRef = await DbServices.addGarden(GardenModel(
+      DocumentReference gardenRef = await DbServices.addGarden(
+        GardenModel(
           ownerId: user.uid,
           participantsList: [user.uid],
           gratitudeTurn: user.uid,
-          gratitudeTurnName: user.displayName ?? ''
-        ));
-      await DbServices.updateUserGardenId(
-        userId: user.uid,
-        gardenId: gardenRef.id,
+          gratitudeTurnName: user.displayName ?? fullName ?? '',
+        ),
       );
+      await Future.wait([
+        DbServices.updateUserGardenId(userId: user.uid, gardenId: gardenRef.id),
+        DbServices.updateGardenInviteCode(
+          gardenId: gardenRef.id,
+          inviteCode: SharedGardenController.generateInviteCode(gardenRef.id),
+        ),
+      ]);
 
       await _getUserData();
     }

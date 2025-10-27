@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.gratitude_garden",
+      "sha256_cert_fingerprints": [
+        "F0:FE:EA:44:F9:88:48:F1:42:B9:AD:B3:4C:98:11:23:A6:37:4C:DC:83:65:00:2A:79:67:3E:DD:7A:B6:01:A9"
+      ]
+    }
+  }
+]

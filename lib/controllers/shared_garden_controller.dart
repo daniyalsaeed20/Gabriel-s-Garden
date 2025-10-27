@@ -1,0 +1,43 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:gratitude_garden/services/db_services.dart';
+import 'package:share_plus/share_plus.dart';
+
+class SharedGardenController extends GetxController {
+  static String generateInviteCode(String gardenId) {
+    // Create a secure hash of the gardenId
+    final bytes = utf8.encode(gardenId);
+    final digest = sha256.convert(bytes);
+    return digest.toString().substring(0, 12); // Shorten for readability
+  }
+
+  static void shareGarden(String gardenId) {
+    String inviteCode = generateInviteCode(gardenId);
+    final link =
+        // "gratitudegarden://invite?code=$inviteCode";
+        "https://gratitude-garden-cc6ef.web.app/invite?code=$inviteCode";
+    Share.share("Join my gratitude garden 🌿\n$link");
+  }
+
+  static Future<void> joinGarden(String inviteCode) async {
+    final garden = await DbServices.getGardenByInviteCode(
+      inviteCode: inviteCode,
+    );
+    if (garden == null) return;
+
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    final bool alreadyJoined =
+        garden.participantsList?.contains(userId) ?? false;
+
+    if (!alreadyJoined) {
+      await DbServices.joinGarden(gardenId: garden.id ?? '', userId: userId);
+    } else {
+      if (kDebugMode) {
+        print('User already in garden');
+      }
+    }
+  }
+}

@@ -15,6 +15,7 @@ class CustomTextFormField extends StatefulWidget {
     this.fillColor,
     this.borderColor,
     this.minLines,
+    this.textCapitalization,
   });
 
   final TextEditingController controller;
@@ -28,6 +29,7 @@ class CustomTextFormField extends StatefulWidget {
   final Color? fillColor;
   final Color? borderColor;
   final int? minLines;
+  final TextCapitalization? textCapitalization;
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -44,6 +46,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           borderSide: BorderSide(color: widget.borderColor ?? Theme.of(context).colorScheme.outline),
         );
     return TextFormField( 
+      textCapitalization: widget.textCapitalization??TextCapitalization.none,
       maxLines:  widget.isPassword?1:null,
       minLines: widget.isPassword?null:widget.minLines??1,
       obscureText: widget.obscureText,

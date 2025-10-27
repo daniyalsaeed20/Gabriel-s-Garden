@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/friend_garden_card.dart';
 import 'package:gratitude_garden/views/widgets/shared_garden_overview_card.dart';
@@ -142,9 +143,12 @@ class SharedGardenScreen extends StatelessWidget {
                                       return SizedBox.shrink();
                                     }
 
-                                    return FriendGardenCard(
-                                      garden: garden,
-                                      owner: asyncSnapshot.data!,
+                                    return GestureDetector(
+                                      onTap: () => Get.to(()=> GardenScreen()),
+                                      child: FriendGardenCard(
+                                        garden: garden,
+                                        owner: asyncSnapshot.data!,
+                                      ),
                                     );
                                   },
                                 );

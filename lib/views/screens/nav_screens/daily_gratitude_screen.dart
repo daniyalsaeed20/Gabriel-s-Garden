@@ -39,6 +39,7 @@ class DailyGratitudeScreen extends StatelessWidget {
         .toList();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      
       body: Stack(
         alignment: Alignment.bottomCenter,
         children: [

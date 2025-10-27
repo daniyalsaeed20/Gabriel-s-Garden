@@ -39,15 +39,15 @@ class GardenModel {
       'totalEntries': totalEntries,
     };
   }
+
   Map<String, dynamic> toMapForLastEntry() {
     return {
       'gratitudeTurn': gratitudeTurn,
       'gratitudeTurnName': gratitudeTurnName,
       'lastGratitudeTurnChangedAt':
-          lastGratitudeTurnChangedAt ?? DateTime.now(),
+          lastGratitudeTurnChangedAt ?? Timestamp.now(),
       'lastEntryBy': lastEntryBy,
       'lastEntryAt': lastEntryAt,
-     
     };
   }
 
@@ -60,7 +60,8 @@ class GardenModel {
       participantsList: List<String>.from(docData['participantsList'] ?? []),
       gratitudeTurn: docData['gratitudeTurn'],
       gratitudeTurnName: docData['gratitudeTurnName'],
-      lastGratitudeTurnChangedAt: docData['lastGratitudeTurnChangedAt'] as Timestamp?,
+      lastGratitudeTurnChangedAt:
+          docData['lastGratitudeTurnChangedAt'] as Timestamp?,
       lastEntryBy: docData['lastEntryBy'],
       lastEntryAt: docData['lastEntryAt'] as Timestamp?,
       totalEntries: docData['totalEntries'] ?? 0,

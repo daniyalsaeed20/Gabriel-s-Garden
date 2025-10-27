@@ -144,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 10.h),
                           Text(
-                            'You\'ve collected ${FlowerController.allFlowers.length} out of 50 unique gratitude flowers. Keep going!',
+                            'You\'ve collected ${authController.userModel?.unlockedFlowers?.length ?? 0} out of ${FlowerController.allFlowers.length} unique gratitude flowers. Keep going!',
                             style: Theme.of(
                               context,
                             ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
@@ -152,7 +152,13 @@ class ProfileScreen extends StatelessWidget {
                           SizedBox(height: 10.h),
 
                           LinearProgressIndicator(
-                            value: 10 / 50,
+                            value:
+                                (authController
+                                        .userModel
+                                        ?.unlockedFlowers
+                                        ?.length ??
+                                    0) /
+                                FlowerController.allFlowers.length,
                             minHeight: 8.h,
                             borderRadius: BorderRadius.circular(50.r),
                           ),

@@ -20,6 +20,21 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- ✅ Match your Firebase Hosting domain and invite path -->
+                <!-- <data
+                    android:scheme="https"
+                    android:host="gratitude-garden-cc6ef.web.app"
+                    android:pathPrefix="/invite" /> -->
+                <!-- ✅ Custom scheme for your app -->
+                <data
+                    android:scheme="gratitudegarden"
+                    android:host="invite" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
