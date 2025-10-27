@@ -23,7 +23,7 @@ class FlowerAvatar extends StatelessWidget {
       backgroundColor: isSelected? Theme.of(context).colorScheme.tertiary: Theme.of(context).colorScheme.secondary,
       child: CircleAvatar(
       radius: 40,
-      backgroundColor: Theme.of(context).colorScheme.secondary,  
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,  
       backgroundImage: AssetImage(flower.imageUrl!,),
     ),
     ),

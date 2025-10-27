@@ -77,7 +77,8 @@ class _NavPageState extends State<NavPage> {
                 gardenId:
                     Get.find<AuthController>().userModel?.myGardenId ?? '',
               ),
-              GardenScreen(),
+              GardenScreen(gardenId:
+                    Get.find<AuthController>().userModel?.myGardenId ?? '',),
               SharedGardenScreen(),
               Center(child: Text('Coming soon...')),
             ],

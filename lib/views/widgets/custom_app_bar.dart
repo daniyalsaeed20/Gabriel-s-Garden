@@ -19,7 +19,6 @@ class CustomAppBar extends StatelessWidget {
       titleTextStyle: Theme.of(context).textTheme.headlineSmall,
       centerTitle: centerTitle,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    
     );
   }
 }

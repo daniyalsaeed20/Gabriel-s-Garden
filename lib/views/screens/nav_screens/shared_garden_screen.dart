@@ -144,7 +144,10 @@ class SharedGardenScreen extends StatelessWidget {
                                     }
 
                                     return GestureDetector(
-                                      onTap: () => Get.to(()=> GardenScreen()),
+                                      onTap: () => Get.to(()=> GardenScreen(
+                                        gardenId: garden.id??'',
+                                        ownerName: asyncSnapshot.data?.displayName,
+                                      )),
                                       child: FriendGardenCard(
                                         garden: garden,
                                         owner: asyncSnapshot.data!,

@@ -69,7 +69,7 @@ class LockedUnlockFlowerCard extends StatelessWidget {
               child: Icon(
                 Icons.star_rounded,
                 color: colorScheme.tertiary,
-                size: 18.sp,
+                size: 25.sp,
               ),
             ),
         ],

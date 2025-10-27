@@ -1,20 +1,19 @@
-import 'package:firebase_ui_firestore/firebase_ui_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:gratitude_garden/controllers/auth_controller.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/gratitude_card.dart';
+import 'package:paginate_firestore_plus/paginate_firestore.dart';
 
 class GardenScreen extends StatelessWidget {
-  const GardenScreen({super.key,  this.gardenId});
-  final String? gardenId;
+  const GardenScreen({super.key, required this.gardenId, this.ownerName});
+  final String gardenId;
+  final String? ownerName;
 
   @override
   Widget build(BuildContext context) {
-    final AuthController authController = Get.find<AuthController>();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -37,41 +36,51 @@ class GardenScreen extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
-
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if(ownersName!=null)
-                ...{
-                 CustomAppBar(title: '$ownersName\'s Garden'),
-                          Divider(color: Theme.of(context).colorScheme.outline),
-                    }  ,   
+                if (ownerName != null) ...{
+                  CustomAppBar(title: '$ownerName\'s Garden'),
+                  Divider(color: Theme.of(context).colorScheme.outline),
+                },
+                if (ownerName == null) SizedBox(height: 60.h),
                 Expanded(
-                  child: 
-                  // FutureBuilder(
-                  //   future: DbServices.getMyGarden(
-                  //     FirebaseAuth.instance.currentUser!.uid,
-                  //   ),
-                  //   builder: (context, asyncSnapshot) {
-                  //     if (asyncSnapshot.hasData) {
-                  //       final GardenModel garden = asyncSnapshot.data!;
-                  //       return 
-                        FirestoreListView(
-                          query: DbServices.gratitudeEntriesQuery(
-                            gardenId: authController.userModel?.myGardenId??'',
-                          ),
-                          itemBuilder: (context, snapshot) {
-                            final GratitudeEntryModel entry =
-                                GratitudeEntryModel.fromDocumentSnapshot(
-                                  snapshot,
-                                );
-                            return GratitudeCard(gratitude: entry);
-                          },
-                        )
-                  //       ;
-                  //     }
-                  //     return Center(child: CircularProgressIndicator());
-                  //   },
-                  // ),
+                  child: PaginateFirestore(
+                    itemBuilderType: PaginateBuilderType.gridView,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                    ),
+                    itemsPerPage: 10,
+                    isLive: true,
+
+                    query: DbServices.gratitudeEntriesQuery(gardenId: gardenId),
+                    itemBuilder: (context, snapshot, index) {
+                      final GratitudeEntryModel entry =
+                          GratitudeEntryModel.fromDocumentSnapshot(
+                            snapshot[index],
+                          );
+                      return FutureBuilder(
+                        future: DbServices.getUserData(entry.userId ?? ''),
+                        builder: (context, asyncSnapshot) {
+                          if (asyncSnapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return SizedBox.shrink();
+                          }
+                          if (!asyncSnapshot.hasData) {
+                            return SizedBox.shrink();
+                          }
+                          if (asyncSnapshot.data == null) {
+                            return SizedBox.shrink();
+                          }
+                          return GratitudeCard(
+                            gratitude: entry,
+                            userModel: asyncSnapshot.data!,
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
