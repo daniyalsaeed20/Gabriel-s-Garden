@@ -120,7 +120,8 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 8.h),
                           GestureDetector(
-                            onTap: () => Get.to(() => StreakPage()),
+                            onTap: () =>
+                                Get.to(() => StreakPage(fromProfile: true)),
 
                             child: Container(
                               decoration: BoxDecoration(

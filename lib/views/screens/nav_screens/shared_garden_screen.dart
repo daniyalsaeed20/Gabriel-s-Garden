@@ -76,8 +76,8 @@ class SharedGardenScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // ------------------------- Shared Garden Overview ------------------------
-                        if(myGarden!=null)
-                        SharedGardenOverviewCard(myGarden),
+                        if (myGarden != null)
+                          SharedGardenOverviewCard(myGarden),
                         // ------------------------- Your Turn to Cultivate ------------------------
                         ListView.separated(
                           itemCount: myTurnGardens.length,
@@ -144,10 +144,13 @@ class SharedGardenScreen extends StatelessWidget {
                                     }
 
                                     return GestureDetector(
-                                      onTap: () => Get.to(()=> GardenScreen(
-                                        gardenId: garden.id??'',
-                                        ownerName: asyncSnapshot.data?.displayName,
-                                      )),
+                                      onTap: () => Get.to(
+                                        () => GardenScreen(
+                                          gardenId: garden.id ?? '',
+                                          ownerName:
+                                              asyncSnapshot.data?.displayName,
+                                        ),
+                                      ),
                                       child: FriendGardenCard(
                                         garden: garden,
                                         owner: asyncSnapshot.data!,

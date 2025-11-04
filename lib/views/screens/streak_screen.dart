@@ -3,11 +3,14 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
+import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class StreakPage extends StatefulWidget {
-  const StreakPage({Key? key}) : super(key: key);
+  const StreakPage({Key? key, this.fromProfile = false}) : super(key: key);
+
+  final bool fromProfile;
 
   @override
   State<StreakPage> createState() => _StreakPageState();
@@ -104,7 +107,10 @@ class _StreakPageState extends State<StreakPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // white background
+      backgroundColor: Colors.white,
+      appBar: widget.fromProfile
+          ? CustomAppBar(title: 'My Streak')
+          : null,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -149,24 +155,26 @@ class _StreakPageState extends State<StreakPage> {
 
             // 📅 Weekly Streak Bar
             buildWeekBar(),
-            SizedBox(height: 100),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: CustomButton(
-                buttonText: 'Continue',
-                onTap: () {
-                  final isFromSharedPage =
-                      Get.put(NavController()).tabIndex == 3;
-                  Get.put(NavController()).changeTabIndex(2);
-                  if (isFromSharedPage) {
-                    Get.put(NavController()).changeTabIndex(3);
+            if (!widget.fromProfile) ...[
+              SizedBox(height: 100),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: CustomButton(
+                  buttonText: 'Continue',
+                  onTap: () {
+                    final isFromSharedPage =
+                        Get.put(NavController()).tabIndex == 3;
+                    Get.put(NavController()).changeTabIndex(2);
+                    if (isFromSharedPage) {
+                      Get.put(NavController()).changeTabIndex(3);
+                      Get.back();
+                    }
                     Get.back();
-                  }
-                  Get.back();
-                },
+                  },
+                ),
               ),
-            ),
-            SizedBox(height: 20),
+              SizedBox(height: 20),
+            ],
           ],
         ),
       ),

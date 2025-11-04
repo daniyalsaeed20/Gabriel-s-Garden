@@ -101,7 +101,7 @@ class DailyGratitudeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-
+      appBar: CustomAppBar(title: 'Daily Gratitude'),
       body: Stack(
         alignment: Alignment.bottomCenter,
         children: [
@@ -125,7 +125,6 @@ class DailyGratitudeScreen extends StatelessWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CustomAppBar(title: 'Daily Gratitude'),
                           Divider(color: Theme.of(context).colorScheme.outline),
                           Expanded(
                             child: SingleChildScrollView(
@@ -163,7 +162,7 @@ class DailyGratitudeScreen extends StatelessWidget {
                                   SizedBox(height: 30),
                                   // -------------------- All Flowers --------------------
                                   Text(
-                                    'Attach Flower 🌸',
+                                    'Change Attached Flower 🌸',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodyMedium,
