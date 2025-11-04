@@ -20,6 +20,9 @@ class AuthServices {
       // Update the display name
       await userCredential.user?.updateDisplayName(fullName);
 
+      // Send verification email
+      await userCredential.user?.sendEmailVerification();
+
       return userCredential.user;
     } on FirebaseAuthException catch (e) {
       throw Exception(e.message);
@@ -57,6 +60,43 @@ class AuthServices {
       await _googleSignIn.signOut();
     } catch (e) {
       throw Exception('Failed to sign out: $e');
+    }
+  }
+
+  /// Check if the current user's email is verified
+  static bool isEmailVerified() {
+    final user = FirebaseAuth.instance.currentUser;
+    return user?.emailVerified ?? false;
+  }
+
+  /// Send email verification to the current user
+  static Future<void> sendEmailVerification() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+      } else if (user == null) {
+        throw Exception('No user is currently signed in');
+      } else {
+        throw Exception('Email is already verified');
+      }
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      if (e is Exception) {
+        throw e;
+      }
+      throw Exception('Failed to send verification email');
+    }
+  }
+
+  /// Reload the current user to check for updated verification status
+  static Future<void> reloadUser() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      await user?.reload();
+    } catch (e) {
+      throw Exception('Failed to reload user: $e');
     }
   }
 }

@@ -6,6 +6,7 @@ import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/services/auth_services.dart';
 import 'package:gratitude_garden/services/db_services.dart';
+import 'package:gratitude_garden/views/screens/auth_screens/email_verification_screen.dart';
 import 'package:gratitude_garden/views/screens/auth_screens/login_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/nav_page.dart';
 import 'package:gratitude_garden/views/screens/onboarding_screen.dart';
@@ -24,28 +25,35 @@ class AuthController extends GetxController {
 
   Future<void> _handleAuthFlow() async {
     final prefs = await SharedPreferences.getInstance();
-    final hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-
-    // 🌀 Show onboarding first if user hasn’t seen it
-    if (!hasSeenOnboarding) {
-      Get.offAll(() => const OnboardingPage());
-      return;
-    }
 
     // 🔥 Listen to Firebase Auth changes
     FirebaseAuth.instance.authStateChanges().listen((User? user) async {
+      final hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+      // 🌀 Show onboarding first if user hasn’t seen it
+      if (!hasSeenOnboarding) {
+        Get.offAll(() => const OnboardingPage());
+        return;
+      }
       if (user == null) {
         Get.offAll(() => LoginScreen());
+        return;
+      }
+      await _getUserData();
+      if (userModel == null) {
+        await _addUserData();
+      }
+      isLoading = false;
+      update();
+      // Check email verification
+      await AuthServices.reloadUser();
+      if (!AuthServices.isEmailVerified()) {
+        Get.offAll(() => EmailVerificationScreen());
+        return;
+      }
+      if (userModel != null) {
+        Get.offAll(() => const NavPage());
       } else {
-        await _getUserData();
-        if (userModel == null) {
-          await _addUserData();
-        }
-        if (userModel != null) {
-          Get.offAll(() => const NavPage());
-        } else {
-          signOut();
-        }
+        signOut();
       }
     });
   }
@@ -76,7 +84,7 @@ class AuthController extends GetxController {
       Get.snackbar('Error', e.toString());
     } finally {
       isLoading = false;
-      update();
+      // update();
     }
   }
 
@@ -84,14 +92,13 @@ class AuthController extends GetxController {
     try {
       isLoading = true;
       update();
-      // Simulate a network request
       await AuthServices.signIn(email: email, password: password);
-      _handleAuthFlow();
+      // _handleAuthFlow();
     } catch (e) {
       Get.snackbar('Error', e.toString());
     } finally {
       isLoading = false;
-      update();
+      // update();
     }
   }
 
@@ -147,6 +154,45 @@ class AuthController extends GetxController {
       ]);
 
       await _getUserData();
+    }
+  }
+
+  /// Resend email verification
+  Future<void> resendVerificationEmail() async {
+    try {
+      isLoading = true;
+      update();
+      await AuthServices.sendEmailVerification();
+      Get.snackbar(
+        'Success',
+        'Verification email sent! Please check your inbox.',
+      );
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading = false;
+      update();
+    }
+  }
+
+  /// Check if email is verified and navigate accordingly
+  Future<void> checkEmailVerification() async {
+    try {
+      isLoading = true;
+      update();
+      await AuthServices.reloadUser();
+
+      if (AuthServices.isEmailVerified()) {
+        Get.snackbar('Success', 'Email verified successfully!');
+        _handleAuthFlow();
+      } else {
+        Get.snackbar('Email Not Verified', 'Please verify your email address.');
+      }
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading = false;
+      update();
     }
   }
 }
