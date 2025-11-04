@@ -18,10 +18,10 @@ class LoginScreen extends StatelessWidget {
     return Scaffold(
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Card(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.only(top: 100.h),
+            child: Card(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16.sp, 76.sp, 16.sp, 28.sp),
                 child: Form(
@@ -86,7 +86,7 @@ class LoginScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

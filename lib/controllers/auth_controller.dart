@@ -71,6 +71,7 @@ class AuthController extends GetxController {
         email: email,
         password: password,
       );
+      _handleAuthFlow();
     } catch (e) {
       Get.snackbar('Error', e.toString());
     } finally {
@@ -85,6 +86,7 @@ class AuthController extends GetxController {
       update();
       // Simulate a network request
       await AuthServices.signIn(email: email, password: password);
+      _handleAuthFlow();
     } catch (e) {
       Get.snackbar('Error', e.toString());
     } finally {

@@ -73,6 +73,10 @@ class OnboardingPage extends StatelessWidget {
         await Get.find<AuthController>().markOnboardingComplete();
         Get.offAll(() => LoginScreen());
       },
+      onSkip: () async {
+        await Get.find<AuthController>().markOnboardingComplete();
+        Get.offAll(() => LoginScreen());
+      },
       showSkipButton: true,
       skip: const Text("Skip"),
       next: const Icon(Icons.arrow_forward),
