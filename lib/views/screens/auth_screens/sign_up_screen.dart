@@ -88,19 +88,25 @@ class SignUpScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      SizedBox(height: 12.h),
-                      CustomButton(
-                        buttonText: 'Login',
-                        onTap: () => Get.to(() => LoginScreen()),
-                        buttonColor: Theme.of(context).colorScheme.tertiary,
-                      ),
-                      SizedBox(height: 30.h),
-                      Text(
-                        'Forgot Password?',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                          
+                      SizedBox(height: 20.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Already have an account? ',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          GestureDetector(
+                            onTap: () => Get.to(() => LoginScreen()),
+                            child: Text(
+                              'Login',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

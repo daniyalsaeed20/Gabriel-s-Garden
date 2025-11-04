@@ -64,16 +64,44 @@ class ProfileScreen extends StatelessWidget {
                                           0],
                                 ),
                               ),
-                              IconButton(
-                                onPressed: () => Get.to(
-                                  () => AvatarSelectionScreen(
-                                    user: authController.userModel!,
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: GestureDetector(
+                                  onTap: () => Get.to(
+                                    () => AvatarSelectionScreen(
+                                      user: authController.userModel!,
+                                    ),
                                   ),
-                                ),
-
-                                icon: Icon(
-                                  Icons.edit_square,
-                                  color: Theme.of(context).colorScheme.tertiary,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        width: 2.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.2),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    padding: EdgeInsets.all(8.r),
+                                    child: Icon(
+                                      Icons.edit_square,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer,
+                                      size: 24.sp,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -165,9 +193,9 @@ class ProfileScreen extends StatelessWidget {
                           SizedBox(height: 10.h),
                           CustomButton(
                             buttonText: 'View My Flowers',
-                            buttonColor: Theme.of(
-                              context,
-                            ).colorScheme.primary.withOpacity(0.7),
+                            // buttonColor: Theme.of(
+                            //   context,
+                            // ).colorScheme.primary.withOpacity(0.7),
                             onTap: () async {
                               final a = await getStreakData(
                                 authController.userModel?.uid ?? '',

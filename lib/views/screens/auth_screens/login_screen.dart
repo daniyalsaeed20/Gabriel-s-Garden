@@ -68,17 +68,40 @@ class LoginScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      SizedBox(height: 12.h),
-                      CustomButton(
-                        buttonText: 'Sign Up',
-                        onTap: () => Get.to(() => SignUpScreen()),
-                        buttonColor: Theme.of(context).colorScheme.tertiary,
+                      SizedBox(height: 20.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Don't have an account? ",
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          GestureDetector(
+                            onTap: () => Get.to(() => SignUpScreen()),
+                            child: Text(
+                              'Sign Up',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 30.h),
-                      Text(
-                        'Forgot Password?',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
+                      SizedBox(height: 16.h),
+                      GestureDetector(
+                        onTap: () {
+                          // TODO: Implement forgot password functionality
+                        },
+                        child: Text(
+                          'Forgot Password?',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                         ),
                       ),
                     ],

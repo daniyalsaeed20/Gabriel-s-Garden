@@ -7,6 +7,7 @@ import 'package:gratitude_garden/controllers/gratitude_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/app_validators.dart';
+import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/custom_text_form_field.dart';
@@ -26,20 +27,81 @@ class DailyGratitudeScreen extends StatelessWidget {
   final AuthController authController = Get.find<AuthController>();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  // Helper method to check if a flower is unlocked
+  bool _isFlowerUnlocked(int flowerIndex) {
+    final unlockedIds = authController.userModel?.unlockedFlowers ?? [];
+    return unlockedIds.contains(flowerIndex.toString());
+  }
+
+  // Helper method to check if a flower is special
+  bool _isSpecialFlower(int flowerIndex) {
+    return flowerController.specialMapping.values.contains(flowerIndex);
+  }
+
+  // Helper method to get required streak day for a special flower
+  int? _getRequiredStreakForSpecialFlower(int flowerIndex) {
+    for (var entry in flowerController.specialMapping.entries) {
+      if (entry.value == flowerIndex) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  // Helper method to show kid-friendly alert for locked flowers
+  void _showLockedFlowerAlert(
+    BuildContext context,
+    int flowerIndex,
+    int currentStreak,
+  ) {
+    // Close any existing snackbar to prevent queueing
+    Get.closeCurrentSnackbar();
+
+    final isSpecial = _isSpecialFlower(flowerIndex);
+    final requiredStreak = isSpecial
+        ? _getRequiredStreakForSpecialFlower(flowerIndex)
+        : null;
+
+    String message;
+    String title;
+
+    if (isSpecial && requiredStreak != null) {
+      final daysLeft = (requiredStreak - currentStreak).clamp(0, 999);
+      if (daysLeft > 0) {
+        title = '🌟 Special Flower Locked!';
+        message =
+            'You need a $requiredStreak-day streak to unlock this special flower! Keep writing your gratitude every day - just $daysLeft more day${daysLeft == 1 ? '' : 's'} to go! 🌸';
+      } else {
+        title = '🌟 Special Flower Locked!';
+        message =
+            'You need a $requiredStreak-day streak to unlock this special flower! Keep going! 🌸';
+      }
+    } else {
+      title = '🔒 Flower Locked!';
+      message =
+          'This flower is locked! Keep writing your gratitude every day to unlock new flowers! 🌸';
+    }
+
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      colorText: Theme.of(context).colorScheme.onPrimaryContainer,
+      margin: EdgeInsets.all(16.w),
+      borderRadius: 12.r,
+      duration: const Duration(seconds: 5),
+      isDismissible: true,
+      animationDuration: const Duration(milliseconds: 300),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final unlockedFlowers = FlowerController.allFlowers
-        .where(
-          (e) =>
-              authController.userModel?.unlockedFlowers?.contains(
-                FlowerController.allFlowers.indexOf(e).toString(),
-              ) ??
-              false,
-        )
-        .toList();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      
+
       body: Stack(
         alignment: Alignment.bottomCenter,
         children: [
@@ -99,35 +161,66 @@ class DailyGratitudeScreen extends StatelessWidget {
                                     minLines: 5,
                                   ),
                                   SizedBox(height: 30),
-                                  // -------------------- Unlocked Flowers --------------------
+                                  // -------------------- All Flowers --------------------
                                   Text(
-                                    'Attach Flower',
+                                    'Attach Flower 🌸',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodyMedium,
                                   ),
                                   SizedBox(height: 10.h),
-                                  SizedBox(
-                                    height: 90,
-                                    child: ListView.separated(
-                                      primary: true,
-                                      separatorBuilder: (context, index) =>
-                                          SizedBox(width: 5),
-                                      scrollDirection: Axis.horizontal,
-                                      itemCount: unlockedFlowers.length,
-                                      itemBuilder: (context, index) {
-                                        final FlowerModel flower =
-                                            unlockedFlowers[index];
-                                        return FlowerAvatar(
-                                          flower: flower,
-                                          onTap: () => flowerController
-                                              .selectFlower(flower),
-                                          isSelected:
-                                              flower ==
-                                              flowerController.selectedFlower,
-                                        );
-                                      },
+                                  FutureBuilder<(int, List<bool>)>(
+                                    future: getStreakData(
+                                      authController.userModel?.uid ?? '',
                                     ),
+                                    builder: (context, snapshot) {
+                                      final currentStreak =
+                                          snapshot.data?.$1 ?? 0;
+
+                                      return SizedBox(
+                                        height: 90,
+                                        child: ListView.separated(
+                                          scrollDirection: Axis.horizontal,
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 4.w,
+                                          ),
+                                          separatorBuilder: (context, index) =>
+                                              SizedBox(width: 5),
+                                          itemCount: FlowerController
+                                              .allFlowers
+                                              .length,
+                                          itemBuilder: (context, index) {
+                                            final FlowerModel flower =
+                                                FlowerController
+                                                    .allFlowers[index];
+                                            final isUnlocked =
+                                                _isFlowerUnlocked(index);
+                                            final isLocked = !isUnlocked;
+
+                                            return FlowerAvatar(
+                                              flower: flower,
+                                              isLocked: isLocked,
+                                              onTap: isLocked
+                                                  ? () =>
+                                                        _showLockedFlowerAlert(
+                                                          context,
+                                                          index,
+                                                          currentStreak,
+                                                        )
+                                                  : () => flowerController
+                                                        .selectFlower(flower),
+                                              isSelected:
+                                                  isUnlocked &&
+                                                  flower ==
+                                                      flowerController
+                                                          .selectedFlower,
+                                            );
+                                          },
+                                        ),
+                                      );
+                                    },
                                   ),
                                   SizedBox(height: 16.h),
                                 ],
