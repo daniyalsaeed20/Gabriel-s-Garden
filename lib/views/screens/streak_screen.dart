@@ -43,9 +43,10 @@ class _StreakPageState extends State<StreakPage> {
       streakCount = a;
       weekStreak = [...b];
     });
-
-    final flowerController = Get.put(FlowerController());
-    flowerController.checkAndUnlockFlower(streakCount);
+    if (!widget.fromProfile) {
+      final flowerController = Get.put(FlowerController());
+      flowerController.checkAndUnlockFlower(streakCount);
+    }
   }
 
   Widget buildWeekBar() {

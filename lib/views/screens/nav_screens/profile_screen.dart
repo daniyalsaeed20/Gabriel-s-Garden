@@ -6,6 +6,7 @@ import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/screens/my_flowers_screen.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/settings_screen.dart';
 import 'package:gratitude_garden/views/screens/select_avatar_screen.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
@@ -125,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
 
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.secondary,
+                                color: Theme.of(context).colorScheme.onPrimary,
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               padding: EdgeInsets.symmetric(
@@ -211,6 +212,38 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              SizedBox(height: 10.h),
+              // ------------------------- Settings Card ------------------------
+              GestureDetector(
+                onTap: () => Get.to(() => const SettingsScreen()),
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.r,
+                      vertical: 16.r,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.settings,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        SizedBox(width: 20.w),
+                        Text(
+                          'Settings',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        Spacer(),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 10.h),
               GestureDetector(
                 onTap: () => Get.find<AuthController>().signOut(),
                 child: Card(
