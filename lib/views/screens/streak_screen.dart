@@ -108,9 +108,7 @@ class _StreakPageState extends State<StreakPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: widget.fromProfile
-          ? CustomAppBar(title: 'My Streak')
-          : null,
+      appBar: widget.fromProfile ? CustomAppBar(title: 'My Streak') : null,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -9,67 +9,67 @@ import 'package:gratitude_garden/views/screens/flower_unlocked_page.dart';
 
 class FlowerController extends GetxController {
   static final List<FlowerModel> allFlowers = [
-  FlowerModel(
-    name: 'Hibiscus',
-    description:
-        'The hibiscus has big, beautiful petals that bloom for just one day! But don’t worry — new ones appear every morning. It teaches us that every day brings something fresh and lovely.',
-    imageUrl: AppImages.flower1,
-  ),
-  FlowerModel(
-    name: 'Coreopsis',
-    description:
-        'This bright yellow flower loves sunshine and never gives up, even in dry places. Butterflies adore it! It reminds us to smile and stay happy, no matter what.',
-    imageUrl: AppImages.flower2,
-  ),
-  FlowerModel(
-    name: 'Spiderwort',
-    description:
-        'Spiderwort opens its pretty blue flowers in the morning and closes them by afternoon. Bees and butterflies visit it all day! It shows us that each moment is special.',
-    imageUrl: AppImages.flower3,
-  ),
-  FlowerModel(
-    name: 'Apple Blossom White',
-    description:
-        'Apple blossoms smell sweet and soft, and they appear when spring begins. They stand for hope and new beginnings — just like when we start something new and exciting!',
-    imageUrl: AppImages.flower4,
-  ),
-  FlowerModel(
-    name: 'Tiger Lily',
-    description:
-        'The tiger lily is bright orange with cute spots, just like a tiger! It’s a strong flower that stands tall and proud, reminding us to be brave and kind.',
-    imageUrl: AppImages.flower5,
-  ),
-  FlowerModel(
-    name: 'Dahlia (Magenta-Purple)',
-    description:
-        'Dahlias have many colorful petals that make them look like fireworks! They remind us that we all have our own special sparkle and can make the world brighter.',
-    imageUrl: AppImages.flower6,
-  ),
-  FlowerModel(
-    name: 'Gerbera Daisy',
-    description:
-        'These happy flowers come in many bright colors and make everyone smile. Gerbera daisies show us how beautiful it is to share joy with others!',
-    imageUrl: AppImages.flower7,
-  ),
-  FlowerModel(
-    name: 'Dahlia',
-    description:
-        'This dahlia is known for its big, soft petals and amazing colors. It teaches us that being kind and gentle makes us truly beautiful inside and out.',
-    imageUrl: AppImages.flower8,
-  ),
-  FlowerModel(
-    name: 'Zinnia',
-    description:
-        'Zinnias bloom all summer and love to be around friends — just like us! They remind us how wonderful it feels to have lasting friendships.',
-    imageUrl: AppImages.flower9,
-  ),
-  FlowerModel(
-    name: 'Cherry Blossom',
-    description:
-        'Cherry blossoms cover trees with soft pink petals every spring. They only stay for a short time, teaching us to enjoy beautiful moments while they last.',
-    imageUrl: AppImages.flower10,
-  ),
-];
+    FlowerModel(
+      name: 'Hibiscus',
+      description:
+          'The hibiscus has big, beautiful petals that bloom for just one day! But don’t worry — new ones appear every morning. It teaches us that every day brings something fresh and lovely.',
+      imageUrl: AppImages.flower1,
+    ),
+    FlowerModel(
+      name: 'Coreopsis',
+      description:
+          'This bright yellow flower loves sunshine and never gives up, even in dry places. Butterflies adore it! It reminds us to smile and stay happy, no matter what.',
+      imageUrl: AppImages.flower2,
+    ),
+    FlowerModel(
+      name: 'Spiderwort',
+      description:
+          'Spiderwort opens its pretty blue flowers in the morning and closes them by afternoon. Bees and butterflies visit it all day! It shows us that each moment is special.',
+      imageUrl: AppImages.flower3,
+    ),
+    FlowerModel(
+      name: 'Apple Blossom White',
+      description:
+          'Apple blossoms smell sweet and soft, and they appear when spring begins. They stand for hope and new beginnings — just like when we start something new and exciting!',
+      imageUrl: AppImages.flower4,
+    ),
+    FlowerModel(
+      name: 'Tiger Lily',
+      description:
+          'The tiger lily is bright orange with cute spots, just like a tiger! It’s a strong flower that stands tall and proud, reminding us to be brave and kind.',
+      imageUrl: AppImages.flower5,
+    ),
+    FlowerModel(
+      name: 'Dahlia (Magenta-Purple)',
+      description:
+          'Dahlias have many colorful petals that make them look like fireworks! They remind us that we all have our own special sparkle and can make the world brighter.',
+      imageUrl: AppImages.flower6,
+    ),
+    FlowerModel(
+      name: 'Gerbera Daisy',
+      description:
+          'These happy flowers come in many bright colors and make everyone smile. Gerbera daisies show us how beautiful it is to share joy with others!',
+      imageUrl: AppImages.flower7,
+    ),
+    FlowerModel(
+      name: 'Dahlia',
+      description:
+          'This dahlia is known for its big, soft petals and amazing colors. It teaches us that being kind and gentle makes us truly beautiful inside and out.',
+      imageUrl: AppImages.flower8,
+    ),
+    FlowerModel(
+      name: 'Zinnia',
+      description:
+          'Zinnias bloom all summer and love to be around friends — just like us! They remind us how wonderful it feels to have lasting friendships.',
+      imageUrl: AppImages.flower9,
+    ),
+    FlowerModel(
+      name: 'Cherry Blossom',
+      description:
+          'Cherry blossoms cover trees with soft pink petals every spring. They only stay for a short time, teaching us to enjoy beautiful moments while they last.',
+      imageUrl: AppImages.flower10,
+    ),
+  ];
 
   FlowerModel selectedFlower = allFlowers.first;
 
@@ -90,43 +90,62 @@ class FlowerController extends GetxController {
     30: 'special',
   };
 
-   final specialMapping = {
-        6: 4, // Tiger Lily
-        14: 9, // Cherry Blossom
-        30: 5, // Dahlia (Magenta-Purple)
-      };
-
+  final specialMapping = {
+    6: 4, // Tiger Lily
+    14: 9, // Cherry Blossom
+    30: 5, // Dahlia (Magenta-Purple)
+  };
 
   /// Called when streak updates
   Future<void> checkAndUnlockFlower(int streakCount) async {
     final uid = Get.find<AuthController>().userModel?.uid;
     if (uid == null) return;
 
-    // Not a streak that triggers unlock
-    if (!unlockPlan.containsKey(streakCount)) return;
-
-    final unlockType = unlockPlan[streakCount];
     final user = Get.find<AuthController>().userModel;
     final unlockedIds = user?.unlockedFlowers ?? [];
 
     int? newFlowerIndex;
 
-    if (unlockType == 'random') {
-      // 🌸 Random flower (from unowned ones)
-      final availableIndexes = List.generate(allFlowers.length, (i) => i)
-        ..removeWhere((i) => unlockedIds.contains(i.toString()));
+    // Check if garden has exactly one gratitude entry
+    final gardenId = user?.myGardenId;
+    if (gardenId != null) {
+      final garden = await DbServices.getGarden(gardenId: gardenId);
+      if (garden != null && garden.totalEntries == 1) {
+        // 🌸 Unlock a random flower when garden has only one entry
+        final availableIndexes = List.generate(allFlowers.length, (i) => i)
+          ..removeWhere((i) => unlockedIds.contains(i.toString()));
 
-      if (availableIndexes.isEmpty) return;
+        if (availableIndexes.isNotEmpty) {
+          newFlowerIndex =
+              availableIndexes[Random().nextInt(availableIndexes.length)];
+        }
+      }
+    }
 
-      newFlowerIndex =
-          availableIndexes[Random().nextInt(availableIndexes.length)];
-    } else {
-      // 🌹 Special flower — fixed index (e.g., index based on streak)
-      // You can map specific streaks to specific flowers
-     
-      newFlowerIndex = specialMapping[streakCount];
-      if (newFlowerIndex == null) return;
-      if (unlockedIds.contains(newFlowerIndex.toString())) return;
+    // If no unlock from entry count, check streak-based unlock
+    if (newFlowerIndex == null) {
+      // Not a streak that triggers unlock
+      if (!unlockPlan.containsKey(streakCount)) return;
+
+      final unlockType = unlockPlan[streakCount];
+
+      if (unlockType == 'random') {
+        // 🌸 Random flower (from unowned ones)
+        final availableIndexes = List.generate(allFlowers.length, (i) => i)
+          ..removeWhere((i) => unlockedIds.contains(i.toString()));
+
+        if (availableIndexes.isEmpty) return;
+
+        newFlowerIndex =
+            availableIndexes[Random().nextInt(availableIndexes.length)];
+      } else {
+        // 🌹 Special flower — fixed index (e.g., index based on streak)
+        // You can map specific streaks to specific flowers
+
+        newFlowerIndex = specialMapping[streakCount];
+        if (newFlowerIndex == null) return;
+        if (unlockedIds.contains(newFlowerIndex.toString())) return;
+      }
     }
 
     // 🌼 Unlock and save

@@ -94,14 +94,13 @@ class DbServices {
       throw Exception('Failed to add garden data: $e');
     }
   }
+
   static Future<void> updateGardenInviteCode({
     required String gardenId,
     required String inviteCode,
   }) async {
     try {
-      await gardenRef.doc(gardenId).update({
-        'inviteCode': inviteCode,
-      });
+      await gardenRef.doc(gardenId).update({'inviteCode': inviteCode});
     } catch (e) {
       throw Exception('Failed to add garden data: $e');
     }
