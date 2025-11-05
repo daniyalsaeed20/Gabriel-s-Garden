@@ -52,6 +52,37 @@ class SettingsScreen extends StatelessWidget {
                           },
                         ),
                       ),
+
+                      // SizedBox(height: 10.h),
+                      // Card(
+                      //   child: GetBuilder<SettingsController>(
+                      //     builder: (controller) {
+                      //       return SwitchListTile(
+                      //         title: Text(
+                      //           'Sound Effects',
+                      //           style: Theme.of(context).textTheme.bodyLarge,
+                      //         ),
+                      //         subtitle: Text(
+                      //           'Play sound effects for button presses',
+                      //           style: Theme.of(context).textTheme.bodySmall
+                      //               ?.copyWith(fontSize: 12.sp),
+                      //         ),
+                      //         secondary: Icon(
+                      //           Icons.volume_up,
+                      //           color: Theme.of(context).colorScheme.primary,
+                      //         ),
+                      //         value: controller.isSoundEffectsEnabled,
+                      //         onChanged: (value) {
+                      //           controller.toggleSoundEffects(value);
+                      //         },
+                      //         contentPadding: EdgeInsets.symmetric(
+                      //           horizontal: 24.r,
+                      //           vertical: 8.r,
+                      //         ),
+                      //       );
+                      //     },
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),

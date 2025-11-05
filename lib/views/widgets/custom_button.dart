@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/settings_controller.dart';
 
 class CustomButton extends StatefulWidget {
   const CustomButton({
@@ -58,6 +60,13 @@ class _CustomButtonState extends State<CustomButton>
       onTapDown: (_) {
         if (!widget.isLoading && widget.onTap != null) {
           setState(() => _isPressed = true);
+          // Play button press sound effect
+          try {
+            // final settingsController = Get.find<SettingsController>();
+            // settingsController.playButtonPressSound();
+          } catch (e) {
+            // SettingsController might not be initialized yet, ignore
+          }
         }
       },
       onTapUp: (_) {
@@ -69,24 +78,25 @@ class _CustomButtonState extends State<CustomButton>
       onTapCancel: () {
         setState(() => _isPressed = false);
       },
-      child: 
-      widget.isAnimatedButton ? AnimatedScale(
-        scale: _isPressed ? 0.95 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeOut,
-        child: AnimatedBuilder(
-          animation: _scaleAnimation,
-          builder: (context, child) {
-            return Transform.scale(
-              scale: !widget.isLoading && widget.onTap != null
-                  ? _scaleAnimation.value
-                  : 1.0,
-              child: child,
-            );
-          },
-          child: button_body(context),
-        ),
-      ) : button_body(context),
+      child: widget.isAnimatedButton
+          ? AnimatedScale(
+              scale: _isPressed ? 0.95 : 1.0,
+              duration: const Duration(milliseconds: 100),
+              curve: Curves.easeOut,
+              child: AnimatedBuilder(
+                animation: _scaleAnimation,
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: !widget.isLoading && widget.onTap != null
+                        ? _scaleAnimation.value
+                        : 1.0,
+                    child: child,
+                  );
+                },
+                child: button_body(context),
+              ),
+            )
+          : button_body(context),
     );
   }
 
