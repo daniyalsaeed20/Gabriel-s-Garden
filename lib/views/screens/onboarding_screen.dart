@@ -18,14 +18,16 @@ class OnboardingPage extends StatelessWidget {
           body: "Grow your garden with daily gratitude entries 🌸",
           image: Center(
             child: Container(
-              margin: EdgeInsets.only(top: 40.h),
+              margin: EdgeInsets.only(top: 40.h, left: 20.w, right: 20.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.r),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
-                'assets/images/onboarding/onboarding1.png',
-                fit: BoxFit.contain,
+                'assets/images/onboarding/onboarding1.jpeg',
+                fit: BoxFit.cover,
+                height: 400.h,
+                width: double.infinity,
               ),
             ),
           ),
@@ -37,14 +39,16 @@ class OnboardingPage extends StatelessWidget {
               "Attach flowers to each gratitude and watch your garden bloom 🌼",
           image: Center(
             child: Container(
-              margin: EdgeInsets.only(top: 40.h),
+              margin: EdgeInsets.only(top: 40.h, left: 20.w, right: 20.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.r),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/onboarding/onboarding2.jpeg',
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
+                height: 400.h,
+                width: double.infinity,
               ),
             ),
           ),
@@ -55,14 +59,16 @@ class OnboardingPage extends StatelessWidget {
           body: "Invite friends to join your garden and spread positivity 🌿",
           image: Center(
             child: Container(
-              margin: EdgeInsets.only(top: 40.h),
+              margin: EdgeInsets.only(top: 40.h, left: 20.w, right: 20.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.r),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/onboarding/onboarding3.png',
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
+                height: 400.h,
+                width: double.infinity,
               ),
             ),
           ),

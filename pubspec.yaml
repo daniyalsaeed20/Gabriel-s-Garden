@@ -49,6 +49,7 @@ dependencies:
   introduction_screen: ^4.0.0
   shared_preferences: ^2.5.3
   paginate_firestore_plus: ^1.0.3+4
+  shimmer: ^3.0.0
 
 dev_dependencies:
   flutter_test:

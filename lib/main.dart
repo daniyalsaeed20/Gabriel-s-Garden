@@ -24,6 +24,8 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Gratitude Garden',
         theme: AppTheme.lightTheme,
+        defaultTransition: Transition.fadeIn,
+        transitionDuration: const Duration(milliseconds: 300),
         home: SplashScreen(),
       ),
     );

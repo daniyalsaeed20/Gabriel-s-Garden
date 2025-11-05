@@ -9,6 +9,8 @@ import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/friend_garden_card.dart';
 import 'package:gratitude_garden/views/widgets/shared_garden_overview_card.dart';
 import 'package:gratitude_garden/views/widgets/your_turn_card.dart';
+import 'package:gratitude_garden/views/widgets/skeleton_loader.dart';
+import 'package:gratitude_garden/views/widgets/empty_state_widget.dart';
 
 class SharedGardenScreen extends StatelessWidget {
   SharedGardenScreen({super.key});
@@ -37,21 +39,43 @@ class SharedGardenScreen extends StatelessWidget {
                 builder: (context, asyncSnapshot) {
                   if (asyncSnapshot.connectionState ==
                       ConnectionState.waiting) {
-                    return Center(
-                      child: Container(
-                        padding: EdgeInsets.only(top: 100.h),
-                        width: 100.w,
-                        child: LinearProgressIndicator(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
+                    return SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 20.h),
+                          // Overview card skeleton
+                          SkeletonLoader(
+                            width: double.infinity,
+                            height: 120.h,
+                            borderRadius: BorderRadius.circular(16.r),
+                            margin: EdgeInsets.only(bottom: 16.h),
+                          ),
+                          // Your turn cards skeleton
+                          SkeletonList(
+                            itemCount: 2,
+                            itemHeight: 100,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ],
                       ),
                     );
                   }
                   if (!asyncSnapshot.hasData) {
-                    return SizedBox.shrink();
+                    return EmptyStateWidget(
+                      icon: Icons.people_outline,
+                      title: 'No Shared Gardens Yet',
+                      message:
+                          'Start sharing your gratitude garden with friends and family to see them here! 🌸',
+                    );
                   }
                   if ((asyncSnapshot.data ?? []).isEmpty) {
-                    return SizedBox.shrink();
+                    return EmptyStateWidget(
+                      icon: Icons.people_outline,
+                      title: 'No Shared Gardens Yet',
+                      message:
+                          'Start sharing your gratitude garden with friends and family to see them here! 🌸',
+                    );
                   }
                   final GardenModel? myGarden = asyncSnapshot.data!
                       .firstWhereOrNull(

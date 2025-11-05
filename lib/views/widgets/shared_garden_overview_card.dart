@@ -34,7 +34,7 @@ class SharedGardenOverviewCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Flowers:',
+                'Total Gratitudes:',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               Text(
@@ -62,6 +62,7 @@ class SharedGardenOverviewCard extends StatelessWidget {
             buttonText: 'Invite a Freind',
             borderedButtonColor: Theme.of(context).colorScheme.primary,
             isDense: true,
+            isAnimatedButton: false,
             onTap: () {
               SharedGardenController.shareGarden(myGarden.id ?? '');
             },

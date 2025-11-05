@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/views/widgets/animated_flower.dart';
 
 class UnlockFlowerPage extends StatelessWidget {
   final FlowerModel flower;
@@ -30,10 +31,12 @@ class UnlockFlowerPage extends StatelessWidget {
               const SizedBox(height: 20),
               Hero(
                 tag: flower.imageUrl ?? '',
-                child: Image.asset(
-                  flower.imageUrl ?? '',
+                child: AnimatedFlower(
+                  flower: flower,
                   height: 180,
-                  fit: BoxFit.cover,
+                  width: 180,
+                  animateOnMount: true,
+                  showFloating: true,
                 ),
               ),
               const SizedBox(height: 20),

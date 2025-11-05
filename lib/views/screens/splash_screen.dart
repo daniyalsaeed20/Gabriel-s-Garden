@@ -11,17 +11,51 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.01, end: 0.9).animate(
+      CurvedAnimation(
+        parent: _fadeController,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 0.9).animate(
+      CurvedAnimation(
+        parent: _fadeController,
+        curve: Curves.easeOutBack,
+      ),
+    );
+
+    _fadeController.forward();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(seconds: 2), () {
+        Get.put(AuthController(), permanent: true);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_){
-Future.delayed(Duration(seconds: 2), (){
-
-    Get.put(AuthController(), permanent: true);
-});
-    });
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -41,14 +75,39 @@ Future.delayed(Duration(seconds: 2), (){
             width: double.infinity,
             fit: BoxFit.fitWidth,
           ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Loading...', style: Theme.of(context).textTheme.bodyLarge),
-              SizedBox(
-                width: 200.w,
-                child: LinearProgressIndicator()),
-            ],
+          AnimatedBuilder(
+            animation: _fadeController,
+            builder: (context, child) {
+              return Opacity(
+                opacity: _fadeAnimation.value,
+                child: Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.eco,
+                        size: 80.w,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      SizedBox(height: 20.h),
+                      Text(
+                        'Loading...',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      SizedBox(height: 20.h),
+                      SizedBox(
+                        width: 200.w,
+                        child: LinearProgressIndicator(
+                          borderRadius: BorderRadius.circular(10.r),
+                          minHeight: 6.h,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

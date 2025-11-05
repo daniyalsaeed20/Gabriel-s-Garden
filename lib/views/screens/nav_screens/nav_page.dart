@@ -8,6 +8,7 @@ import 'package:gratitude_garden/views/screens/nav_screens/daily_gratitude_scree
 import 'package:gratitude_garden/views/screens/nav_screens/garden_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/profile_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/shared_garden_screen.dart';
+import 'package:gratitude_garden/views/screens/nav_screens/referral_screen.dart';
 import 'dart:async';
 import 'package:app_links/app_links.dart';
 
@@ -62,6 +63,32 @@ class _NavPageState extends State<NavPage> {
     super.dispose();
   }
 
+  Widget _buildCurrentScreen(int index) {
+    switch (index) {
+      case 0:
+        return ProfileScreen(key: const ValueKey('profile'));
+      case 1:
+        return DailyGratitudeScreen(
+          key: const ValueKey('daily_gratitude'),
+          gardenId: Get.find<AuthController>().userModel?.myGardenId ?? '',
+        );
+      case 2:
+        return GardenScreen(
+          key: const ValueKey('garden'),
+          gardenId: Get.find<AuthController>().userModel?.myGardenId ?? '',
+        );
+      case 3:
+        return SharedGardenScreen(key: const ValueKey('shared_garden'));
+      case 4:
+        return ReferralScreen(key: const ValueKey('referral'));
+      default:
+        return DailyGratitudeScreen(
+          key: const ValueKey('daily_gratitude'),
+          gardenId: Get.find<AuthController>().userModel?.myGardenId ?? '',
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<NavController>(
@@ -69,19 +96,27 @@ class _NavPageState extends State<NavPage> {
       builder: (navController) {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: IndexedStack(
-            index: navController.tabIndex,
-            children: [
-              ProfileScreen(),
-              DailyGratitudeScreen(
-                gardenId:
-                    Get.find<AuthController>().userModel?.myGardenId ?? '',
-              ),
-              GardenScreen(gardenId:
-                    Get.find<AuthController>().userModel?.myGardenId ?? '',),
-              SharedGardenScreen(),
-              Center(child: Text('Coming soon...')),
-            ],
+          body: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position:
+                      Tween<Offset>(
+                        begin: const Offset(0.1, 0.0),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
+                  child: child,
+                ),
+              );
+            },
+            child: _buildCurrentScreen(navController.tabIndex),
           ),
 
           bottomNavigationBar: BottomNavigationBar(

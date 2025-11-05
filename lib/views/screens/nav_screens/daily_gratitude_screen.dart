@@ -176,8 +176,32 @@ class DailyGratitudeScreen extends StatelessWidget {
                                       final currentStreak =
                                           snapshot.data?.$1 ?? 0;
 
+                                      // Sort flowers: unlocked first, then locked
+                                      final unlockedIds =
+                                          authController
+                                              .userModel
+                                              ?.unlockedFlowers ??
+                                          [];
+                                      final sortedFlowers =
+                                          List.generate(
+                                            FlowerController.allFlowers.length,
+                                            (i) => i,
+                                          )..sort((a, b) {
+                                            final aUnlocked = unlockedIds
+                                                .contains(a.toString());
+                                            final bUnlocked = unlockedIds
+                                                .contains(b.toString());
+                                            // Unlocked flowers come first
+                                            if (aUnlocked && !bUnlocked)
+                                              return -1;
+                                            if (!aUnlocked && bUnlocked)
+                                              return 1;
+                                            // Maintain original order within each group
+                                            return a.compareTo(b);
+                                          });
+
                                       return SizedBox(
-                                        height: 90,
+                                        height: 95.h,
                                         child: ListView.separated(
                                           scrollDirection: Axis.horizontal,
                                           physics:
@@ -187,15 +211,17 @@ class DailyGratitudeScreen extends StatelessWidget {
                                           ),
                                           separatorBuilder: (context, index) =>
                                               SizedBox(width: 5),
-                                          itemCount: FlowerController
-                                              .allFlowers
-                                              .length,
+                                          itemCount: sortedFlowers.length,
                                           itemBuilder: (context, index) {
+                                            final originalIndex =
+                                                sortedFlowers[index];
                                             final FlowerModel flower =
                                                 FlowerController
-                                                    .allFlowers[index];
+                                                    .allFlowers[originalIndex];
                                             final isUnlocked =
-                                                _isFlowerUnlocked(index);
+                                                _isFlowerUnlocked(
+                                                  originalIndex,
+                                                );
                                             final isLocked = !isUnlocked;
 
                                             return FlowerAvatar(
@@ -205,7 +231,7 @@ class DailyGratitudeScreen extends StatelessWidget {
                                                   ? () =>
                                                         _showLockedFlowerAlert(
                                                           context,
-                                                          index,
+                                                          originalIndex,
                                                           currentStreak,
                                                         )
                                                   : () => flowerController
