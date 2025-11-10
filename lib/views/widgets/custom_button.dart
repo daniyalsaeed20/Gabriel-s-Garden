@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/settings_controller.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 
 class CustomButton extends StatefulWidget {
   const CustomButton({
@@ -13,7 +14,7 @@ class CustomButton extends StatefulWidget {
     this.isLoading = false,
     this.isExpanded = true,
     this.isDense = false,
-    this.isAnimatedButton = true,
+    this.isAnimatedButton = false,
   });
 
   final String buttonText;
@@ -43,7 +44,7 @@ class _CustomButtonState extends State<CustomButton>
       vsync: this,
     )..repeat(reverse: true);
 
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
   }
@@ -54,19 +55,22 @@ class _CustomButtonState extends State<CustomButton>
     super.dispose();
   }
 
+  void _playButtonSound() {
+    try {
+      // final settingsController = Get.find<SettingsController>();
+      // settingsController.playButtonPressSound();
+    } catch (e) {
+      // SettingsController might not be initialized yet, ignore
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) {
         if (!widget.isLoading && widget.onTap != null) {
           setState(() => _isPressed = true);
-          // Play button press sound effect
-          try {
-            // final settingsController = Get.find<SettingsController>();
-            // settingsController.playButtonPressSound();
-          } catch (e) {
-            // SettingsController might not be initialized yet, ignore
-          }
+          _playButtonSound();
         }
       },
       onTapUp: (_) {
@@ -80,9 +84,9 @@ class _CustomButtonState extends State<CustomButton>
       },
       child: widget.isAnimatedButton
           ? AnimatedScale(
-              scale: _isPressed ? 0.95 : 1.0,
-              duration: const Duration(milliseconds: 100),
-              curve: Curves.easeOut,
+              scale: _isPressed ? 0.92 : 1.0,
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOutBack,
               child: AnimatedBuilder(
                 animation: _scaleAnimation,
                 builder: (context, child) {
@@ -101,42 +105,76 @@ class _CustomButtonState extends State<CustomButton>
   }
 
   Container button_body(BuildContext context) {
+    final buttonColor = widget.borderedButtonColor != null
+        ? AppTheme.surfaceWhite
+        : widget.buttonColor ?? AppTheme.primaryGreen;
+    final textColor = widget.borderedButtonColor ?? Colors.white;
+
     return Container(
       width: widget.isExpanded ? double.infinity : null,
       padding: EdgeInsets.symmetric(
-        vertical: widget.isDense ? 10.r : 16.r,
-        horizontal: 24.r,
+        vertical: widget.isDense ? 14.r : 20.r,
+        horizontal: 32.r,
       ),
+      constraints: BoxConstraints(minHeight: 56.h),
       decoration: BoxDecoration(
-        color: widget.borderedButtonColor != null
-            ? Theme.of(context).colorScheme.onPrimary
-            : widget.buttonColor ?? Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(10.r),
-        border: widget.borderedButtonColor != null
-            ? Border.all(color: widget.borderedButtonColor!)
+        gradient: widget.borderedButtonColor == null
+            ? LinearGradient(
+                colors: [buttonColor, buttonColor],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
             : null,
+        color: widget.borderedButtonColor != null
+            ? AppTheme.surfaceWhite
+            : null,
+        borderRadius: BorderRadius.circular(24.r),
+        border: widget.borderedButtonColor != null
+            ? Border.all(color: widget.borderedButtonColor!, width: 3)
+            : null,
+        boxShadow: [
+          BoxShadow(
+            color: buttonColor.withOpacity(0.4),
+            blurRadius: 12.r,
+            spreadRadius: 2.r,
+            offset: Offset(0, 4.h),
+          ),
+        ],
       ),
       child: widget.isExpanded
           ? Center(
               child: widget.isLoading
-                  ? CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.onPrimary,
+                  ? SizedBox(
+                      width: 24.w,
+                      height: 24.h,
+                      child: CircularProgressIndicator(
+                        color: textColor,
+                        strokeWidth: 3,
+                      ),
                     )
                   : Text(
                       widget.buttonText,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: widget.borderedButtonColor ?? Colors.white,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: textColor,
+                        fontWeight: FontWeight.w700,
                       ),
+                      textAlign: TextAlign.center,
                     ),
             )
           : widget.isLoading
-          ? CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.onPrimary,
+          ? SizedBox(
+              width: 24.w,
+              height: 24.h,
+              child: CircularProgressIndicator(
+                color: textColor,
+                strokeWidth: 3,
+              ),
             )
           : Text(
               widget.buttonText,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: widget.borderedButtonColor ?? Colors.white,
+                color: textColor,
+                fontWeight: FontWeight.w700,
               ),
             ),
     );

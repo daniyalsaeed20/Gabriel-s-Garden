@@ -29,10 +29,10 @@ class UserModel {
       email: docData['email'],
       displayName: docData['displayName'],
       profilePic: docData['profilePic'],
-      avatarIndex: docData['avatarIndex']??0,
+      avatarIndex: docData['avatarIndex'] ?? 0,
       phoneNumber: docData['phoneNumber'],
       myGardenId: docData[myGardenIdKey],
-      unlockedFlowers: List<String>.from(docData[unlockedFlowersKey] ?? ['0']),
+      unlockedFlowers: List<String>.from(docData[unlockedFlowersKey] ?? []),
     );
   }
 
@@ -43,13 +43,13 @@ class UserModel {
       'email': email,
       'displayName': displayName,
       'profilePic': profilePic,
-      'avatarIndex': avatarIndex??0,
+      'avatarIndex': avatarIndex ?? 0,
       'phoneNumber': phoneNumber,
-      myGardenIdKey : myGardenId,
-      unlockedFlowersKey: unlockedFlowers??['0'],
+      myGardenIdKey: myGardenId,
+      unlockedFlowersKey: unlockedFlowers,
     };
   }
-
 }
-  final myGardenIdKey = 'myGardenId';
-  final unlockedFlowersKey = 'unlockedFlowers';
+
+final myGardenIdKey = 'myGardenId';
+final unlockedFlowersKey = 'unlockedFlowers';

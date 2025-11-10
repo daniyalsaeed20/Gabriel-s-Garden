@@ -1,6 +1,6 @@
 {
-    "name": "gratitude_garden",
-    "short_name": "gratitude_garden",
+    "name": "Gratitude Garden",
+    "short_name": "Gratitude Garden",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -99,4 +99,18 @@ class AuthServices {
       throw Exception('Failed to reload user: $e');
     }
   }
+
+  /// Send password reset email
+  static Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Failed to send password reset email');
+    } catch (e) {
+      if (e is Exception) {
+        throw e;
+      }
+      throw Exception('Failed to send password reset email');
+    }
+  }
 }

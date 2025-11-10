@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 
 class FlowerAvatar extends StatefulWidget {
   const FlowerAvatar({
@@ -24,7 +25,6 @@ class _FlowerAvatarState extends State<FlowerAvatar>
     with SingleTickerProviderStateMixin {
   late AnimationController _selectionController;
   late Animation<double> _scaleAnimation;
-  late Animation<double> _glowAnimation;
 
   @override
   void initState() {
@@ -36,10 +36,6 @@ class _FlowerAvatarState extends State<FlowerAvatar>
 
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.1).animate(
       CurvedAnimation(parent: _selectionController, curve: Curves.easeOutBack),
-    );
-
-    _glowAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _selectionController, curve: Curves.easeOut),
     );
 
     if (widget.isSelected) {
@@ -67,7 +63,11 @@ class _FlowerAvatarState extends State<FlowerAvatar>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    // // Use locked image if flower is locked, otherwise use unlocked image
+    // final imageUrl = widget.isLocked && widget.flower.lockedImageUrl != null
+    //     ? widget.flower.lockedImageUrl!
+    //     : widget.flower.imageUrl!;
+    final imageUrl = widget.flower.lockedImageUrl ?? '';
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -77,56 +77,21 @@ class _FlowerAvatarState extends State<FlowerAvatar>
           return Transform.scale(
             scale: _scaleAnimation.value,
             child: Container(
-              decoration: BoxDecoration(shape: BoxShape.circle),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Opacity(
-                    opacity: widget.isLocked ? 0.7 : 1.0,
-                    child: CircleAvatar(
-                      radius: 43,
-                      backgroundColor: widget.isSelected
-                          ? colorScheme.tertiary
-                          : colorScheme.secondary,
-                      child: CircleAvatar(
-                        radius: 40,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).scaffoldBackgroundColor,
-                        backgroundImage: AssetImage(widget.flower.imageUrl!),
-                      ),
-                    ),
-                  ),
-                  if (widget.isLocked)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colorScheme.primary.withOpacity(0.9),
-                          border: Border.all(
-                            color: colorScheme.outline,
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        padding: EdgeInsets.all(5.r),
-                        child: Icon(
-                          Icons.lock_outline,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ),
-                    ),
-                ],
+              // height: 90.h,
+              width: 100.w,
+              padding: EdgeInsets.all(5.r),
+              margin: EdgeInsets.all(5.r),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: widget.isSelected
+                      ? AppTheme.accentPurple
+                      : AppTheme.surfaceWhite,
+                  width: 4.w,
+                ),
+                borderRadius: BorderRadius.circular(20.r),
+                color: AppTheme.surfaceWhite,
               ),
+              child: Image.asset(imageUrl, fit: BoxFit.contain),
             ),
           );
         },

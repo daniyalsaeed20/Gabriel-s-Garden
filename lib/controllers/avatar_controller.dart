@@ -1,8 +1,9 @@
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
+import 'package:gratitude_garden/controllers/home_controller.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
-import 'package:gratitude_garden/views/screens/nav_screens/nav_page.dart';
 
 class AvatarController extends GetxController {
   final UserModel user;
@@ -43,19 +44,26 @@ class AvatarController extends GetxController {
     try {
       isSaving.value = true;
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update({
-        'avatarIndex': selectedIndex.value,
-      });
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {'avatarIndex': selectedIndex.value},
+      );
 
       user.avatarIndex = selectedIndex.value;
 
-      Get.offAll(()=>NavPage());
+      // Update auth controller user model
+      final authController = Get.find<AuthController>();
+      authController.userModel?.avatarIndex = selectedIndex.value;
+      authController.update();
+
+      // Toggle back to profile view
+      final homeController = Get.find<HomeController>();
+      homeController.toggleShowEditAvatar();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to update avatar: $e',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Error',
+        'Failed to update avatar: $e',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isSaving.value = false;
     }

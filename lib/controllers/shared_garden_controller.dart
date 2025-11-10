@@ -5,8 +5,11 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedGardenController extends GetxController {
+  static const String _processedInitialLinkKey = 'processedInitialLinkCode';
+
   static String generateInviteCode(String gardenId) {
     // Create a secure hash of the gardenId
     final bytes = utf8.encode(gardenId);
@@ -20,6 +23,25 @@ class SharedGardenController extends GetxController {
         // "gratitudegarden://invite?code=$inviteCode";
         "https://gratitude-garden-cc6ef.web.app/invite?code=$inviteCode";
     Share.share("Join my gratitude garden 🌿\n$link");
+  }
+
+  /// Check if an initial link code has already been processed
+  static Future<bool> hasProcessedInitialLink(String inviteCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final processedCode = prefs.getString(_processedInitialLinkKey);
+    return processedCode == inviteCode;
+  }
+
+  /// Mark an initial link code as processed
+  static Future<void> markInitialLinkAsProcessed(String inviteCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_processedInitialLinkKey, inviteCode);
+  }
+
+  /// Clear the processed initial link (call on logout)
+  static Future<void> clearProcessedInitialLink() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_processedInitialLinkKey);
   }
 
   static Future<void> joinGarden(String inviteCode) async {

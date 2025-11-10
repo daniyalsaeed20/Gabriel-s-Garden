@@ -2,13 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
-import 'package:gratitude_garden/controllers/flower_controller.dart';
-import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/controllers/home_controller.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/utils/helpers.dart';
-import 'package:gratitude_garden/views/screens/my_flowers_screen.dart';
-import 'package:gratitude_garden/views/screens/nav_screens/settings_screen.dart';
-import 'package:gratitude_garden/views/screens/select_avatar_screen.dart';
-import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
@@ -16,258 +12,294 @@ class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
 
   final AuthController authController = Get.find<AuthController>();
+  final HomeController homeController = Get.find<HomeController>();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: 16.w),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(height: 50.h),
-              // ------------------------- Profile Info Card ------------------------
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withOpacity(0.07),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                width: double.infinity,
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Opacity(
-                      opacity: 0.8,
-                      child: Image.asset(
-                        AppImages.garden,
-                        width: double.infinity,
-                        fit: BoxFit.fitWidth,
+    return Container(
+      // color: AppTheme.accentPink,
+      height: double.infinity,
+      child: SafeArea(
+        child: Stack(
+          children: [
+            // Full screen scrollable content
+            SingleChildScrollView(
+              padding: EdgeInsets.all(20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Spacer for cross button
+                  SizedBox(height: 60.h),
+                  // Header section
+                  // Row(
+                  //   children: [
+                  //     Container(
+                  //       padding: EdgeInsets.all(12.r),
+                  //       decoration: BoxDecoration(
+                  //         color: AppTheme.surfaceWhite.withOpacity(0.3),
+                  //         shape: BoxShape.circle,
+                  //       ),
+                  //       child: Text('👤', style: TextStyle(fontSize: 32.sp)),
+                  //     ),
+                  //     SizedBox(width: 16.w),
+                  //     Expanded(
+                  //       child: Text(
+                  //         'My Profile',
+                  //         style: Theme.of(context).textTheme.headlineSmall
+                  //             ?.copyWith(
+                  //               color: Colors.white,
+                  //               fontWeight: FontWeight.w700,
+                  //             ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
+                  Text(
+                    'My Profile',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 32.h),
+                  // Profile Info Card
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceWhite.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(24.r),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 2,
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.all(24.r),
-                      child: Column(
-                        children: [
-                          Stack(
-                            alignment: Alignment.bottomRight,
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 10, right: 10),
-                                child: UserAvatar(
-                                  avatarPath:
-                                      avatarsList[authController
-                                              .userModel
-                                              ?.avatarIndex ??
-                                          0],
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: GestureDetector(
-                                  onTap: () => Get.to(
-                                    () => AvatarSelectionScreen(
-                                      user: authController.userModel!,
-                                    ),
-                                  ),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primaryContainer,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                        width: 2.5,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.2),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ],
-                                    ),
-                                    padding: EdgeInsets.all(8.r),
-                                    child: Icon(
-                                      Icons.edit_square,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimaryContainer,
-                                      size: 24.sp,
-                                    ),
-                                  ),
-                                ),
+                    padding: EdgeInsets.all(24.r),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8.r),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWhite,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 12.r,
+                                spreadRadius: 2.r,
                               ),
                             ],
                           ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            '${authController.userModel?.displayName}\'s Garden',
-                            style: Theme.of(context).textTheme.bodyLarge,
+                          child: UserAvatar(
+                            avatarPath:
+                                avatarsList[authController
+                                        .userModel
+                                        ?.avatarIndex ??
+                                    0],
+                            radius: 50.r,
                           ),
-                          SizedBox(height: 5.h),
-                          Text(
-                            'Growing gratitude, one flower at a time!',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
-                          ),
-                          SizedBox(height: 8.h),
-                          GestureDetector(
-                            onTap: () =>
-                                Get.to(() => StreakPage(fromProfile: true)),
+                        ),
+                        SizedBox(height: 20.h),
+                        Text(
+                          '${authController.userModel?.displayName ?? "Friend"}\'s Garden',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 24.sp,
+                                letterSpacing: 0.5,
+                              ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 20.h),
+                        CustomButton(
+                          buttonText: 'Change My Avatar',
+                          buttonColor: AppTheme.primaryGreen,
+                          onTap: () => homeController.toggleShowEditAvatar(),
+                          // isDense: true,
+                        ),
+                        // SizedBox(height: 30.h),
 
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.onPrimary,
-                                borderRadius: BorderRadius.circular(16.r),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20.w,
-                                vertical: 5.h,
-                              ),
-                              child: FutureBuilder(
-                                future: getStreakData(
-                                  authController.userModel?.uid ?? '',
+                        // GestureDetector(
+                        //   onTap: () =>
+                        //       Get.to(() => StreakPage(fromProfile: true)),
+                        //   child: Container(
+                        //     decoration: BoxDecoration(
+                        //       gradient: LinearGradient(
+                        //         colors: [
+                        //           AppTheme.secondaryYellow,
+                        //           AppTheme.secondaryOrange,
+                        //         ],
+                        //       ),
+                        //       borderRadius: BorderRadius.circular(20.r),
+                        //       boxShadow: [
+                        //         BoxShadow(
+                        //           color: AppTheme.secondaryYellow.withOpacity(
+                        //             0.4,
+                        //           ),
+                        //           blurRadius: 12.r,
+                        //           spreadRadius: 2.r,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     padding: EdgeInsets.symmetric(
+                        //       horizontal: 24.w,
+                        //       vertical: 12.h,
+                        //     ),
+                        //     child: FutureBuilder(
+                        //       future: getStreakData(
+                        //         authController.userModel?.uid ?? '',
+                        //       ),
+                        //       builder: (context, asyncSnapshot) {
+                        //         final streak = asyncSnapshot.data?.$1 ?? 0;
+                        //         return Row(
+                        //           mainAxisSize: MainAxisSize.min,
+                        //           children: [
+                        //             Text(
+                        //               '🔥',
+                        //               style: TextStyle(fontSize: 24.sp),
+                        //             ),
+                        //             SizedBox(width: 8.w),
+                        //             Text(
+                        //               '$streak Day Streak!',
+                        //               style: Theme.of(context)
+                        //                   .textTheme
+                        //                   .titleMedium
+                        //                   ?.copyWith(
+                        //                     color: Colors.white,
+                        //                     fontWeight: FontWeight.w700,
+                        //                   ),
+                        //             ),
+                        //           ],
+                        //         );
+                        //       },
+                        //     ),
+                        //   ),
+                        // ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                  Text(
+                    'Want to leave your garden? You can come back anytime!',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.white,
+                      fontSize: 18.sp,
+                      letterSpacing: 0.3,
+                      height: 1.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 12.h),
+                  // Logout Button
+                  CustomButton(
+                    buttonText: 'Leave Garden',
+                    buttonColor: AppTheme.primaryGreen,
+                    onTap: () {
+                      Get.dialog(
+                        Dialog(
+                          backgroundColor: Colors.transparent,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppTheme.surfaceWhite,
+                              borderRadius: BorderRadius.circular(24.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 20.r,
+                                  spreadRadius: 4.r,
                                 ),
-                                builder: (context, asyncSnapshot) {
-                                  return Text(
-                                    '${asyncSnapshot.data?.$1 ?? 0} Day Streak',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(fontSize: 12.sp),
-                                  );
-                                },
-                              ),
+                              ],
+                            ),
+                            padding: EdgeInsets.all(24.r),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('👋', style: TextStyle(fontSize: 48.sp)),
+                                SizedBox(height: 16.h),
+                                Text(
+                                  'Leave Your Garden?',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 24.sp,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 12.h),
+                                Text(
+                                  'You can come back anytime! 🌸',
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        fontSize: 18.sp,
+                                        color: AppTheme.textMedium,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 24.h),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CustomButton(
+                                        buttonText: 'Stay',
+                                        buttonColor: AppTheme.primaryGreen,
+                                        onTap: () => Get.back(),
+                                        isDense: true,
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: CustomButton(
+                                        buttonText: 'Leave',
+                                        buttonColor: AppTheme.accentPink,
+                                        isDense: true,
+                                        onTap: () {
+                                          Get.back();
+                                          Get.find<AuthController>().signOut();
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
-              SizedBox(height: 10.h),
-              // ------------------------- My Flowers Card ------------------------
-              Card(
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    Opacity(
-                      opacity: 0.8,
-                      child: Image.asset(AppImages.flower10, height: 200.h),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(24.r),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'My Flower Collection',
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                          SizedBox(height: 10.h),
-                          Text(
-                            'You\'ve collected ${authController.userModel?.unlockedFlowers?.length ?? 0} out of ${FlowerController.allFlowers.length} unique gratitude flowers. Keep going!',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(fontSize: 12.sp),
-                          ),
-                          SizedBox(height: 10.h),
-
-                          LinearProgressIndicator(
-                            value:
-                                (authController
-                                        .userModel
-                                        ?.unlockedFlowers
-                                        ?.length ??
-                                    0) /
-                                FlowerController.allFlowers.length,
-                            minHeight: 8.h,
-                            borderRadius: BorderRadius.circular(50.r),
-                          ),
-                          SizedBox(height: 10.h),
-                          CustomButton(
-                            buttonText: 'View My Flowers',
-                            // buttonColor: Theme.of(
-                            //   context,
-                            // ).colorScheme.primary.withOpacity(0.7),
-                            onTap: () async {
-                              final a = await getStreakData(
-                                authController.userModel?.uid ?? '',
-                              );
-
-                              Get.to(() => MyFlowersScreen(streak: a.$1));
-                            },
-                          ),
-                        ],
+            ),
+            // Cross button at top right
+            Positioned(
+              top: 20.h,
+              right: 20.w,
+              child: GestureDetector(
+                onTap: () => homeController.toggleShowProfile(),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceWhite,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 12.r,
+                        spreadRadius: 2.r,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 10.h),
-              // ------------------------- Settings Card ------------------------
-              GestureDetector(
-                onTap: () => Get.to(() => const SettingsScreen()),
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 24.r,
-                      vertical: 16.r,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.settings,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        SizedBox(width: 20.w),
-                        Text(
-                          'Settings',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        Spacer(),
-                        Icon(
-                          Icons.chevron_right,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ],
-                    ),
+                    ],
+                  ),
+                  padding: EdgeInsets.all(12.r),
+                  child: Icon(
+                    Icons.close,
+                    color: AppTheme.primaryGreen,
+                    size: 28.r,
                   ),
                 ),
               ),
-              SizedBox(height: 10.h),
-              GestureDetector(
-                onTap: () => Get.find<AuthController>().signOut(),
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 24.r,
-                      vertical: 16.r,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.logout, color: Colors.redAccent),
-                        SizedBox(width: 20.w),
-                        Text(
-                          'Log out',
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: Colors.redAccent),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
@@ -9,6 +10,7 @@ class EmptyStateWidget extends StatelessWidget {
     required this.message,
     this.actionButton,
     this.iconSize = 80,
+    this.emoji,
   });
 
   final IconData icon;
@@ -16,6 +18,7 @@ class EmptyStateWidget extends StatelessWidget {
   final String message;
   final Widget? actionButton;
   final double iconSize;
+  final String? emoji; // Optional emoji to display instead of icon
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +28,9 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Animated icon
+            // Animated icon/emoji
             TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.01, end: 0.9),
+              tween: Tween(begin: 0.0, end: 1.0),
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeOutBack,
               builder: (context, value, child) {
@@ -39,22 +42,41 @@ class EmptyStateWidget extends StatelessWidget {
                       width: iconSize.w,
                       height: iconSize.h,
                       decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                    ).colorScheme.primary.withOpacity(0.1),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppTheme.primaryGreen.withOpacity(0.2),
+                            AppTheme.accentPink.withOpacity(0.15),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.primaryGreen.withOpacity(0.2),
+                            blurRadius: 12.r,
+                            spreadRadius: 2.r,
+                          ),
+                        ],
                       ),
-                      child: Icon(
-                        icon,
-                        size: (iconSize * 0.6).w,
-                        color: Theme.of(context).colorScheme.primary,
+                      child: Center(
+                        child: emoji != null
+                            ? Text(
+                                emoji!,
+                                style: TextStyle(fontSize: (iconSize * 0.6).sp),
+                              )
+                            : Icon(
+                                icon,
+                                size: (iconSize * 0.6).w,
+                                color: AppTheme.primaryGreen,
+                              ),
                       ),
                     ),
                   ),
                 );
               },
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 32.h),
             // Title
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0.0, end: 1.0),
@@ -73,12 +95,12 @@ class EmptyStateWidget extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 16.h),
             // Message
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0.0, end: 1.0),
@@ -96,15 +118,15 @@ class EmptyStateWidget extends StatelessWidget {
               child: Text(
                 message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.7),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppTheme.textMedium,
+                  fontSize: 18.sp,
+                  height: 1.5,
                 ),
               ),
             ),
             if (actionButton != null) ...[
-              SizedBox(height: 24.h),
+              SizedBox(height: 32.h),
               actionButton!,
             ],
           ],

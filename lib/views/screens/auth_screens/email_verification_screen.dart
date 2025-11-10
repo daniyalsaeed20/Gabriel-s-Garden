@@ -3,11 +3,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
-import 'package:gratitude_garden/views/screens/auth_screens/login_screen.dart';
+import 'package:gratitude_garden/utils/app_images.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 
-class EmailVerificationScreen extends StatelessWidget {
-  EmailVerificationScreen({super.key});
+class EmailVerificationScreen extends StatefulWidget {
+  const EmailVerificationScreen({super.key});
+
+  @override
+  State<EmailVerificationScreen> createState() =>
+      _EmailVerificationScreenState();
+}
+
+class _EmailVerificationScreenState extends State<EmailVerificationScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkVerification() async {
+    final authController = Get.find<AuthController>();
+    await authController.checkEmailVerification();
+  }
+
+  Future<void> _resendEmail() async {
+    final authController = Get.find<AuthController>();
+    await authController.resendVerificationEmail();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,135 +59,237 @@ class EmailVerificationScreen extends StatelessWidget {
     final email = user?.email ?? '';
 
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.only(top: 100.h),
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.sp, 76.sp, 16.sp, 28.sp),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.email_outlined,
-                      size: 80.sp,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    SizedBox(height: 20.h),
-                    Text(
-                      'Verify Your Email',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        child: Stack(
+          children: [
+            // Garden background - full screen
+            Positioned.fill(
+              child: Image.asset(
+                AppImages.garden,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: double.infinity,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppTheme.accentBlue, AppTheme.accentBlueLight],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 20.h),
-                    Text(
-                      'We\'ve sent a verification email to:',
-                      style: Theme.of(context).textTheme.titleSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      email,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 20.h),
-                    Text(
-                      'Please check your inbox and click on the verification link to activate your account.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 16.h),
-                    Container(
-                      padding: EdgeInsets.all(16.sp),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withOpacity(0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: 24.sp,
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Text(
-                              'Don\'t see the email? Check your spam or junk folder.',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    fontWeight: FontWeight.w500,
+                  );
+                },
+              ),
+            ),
+            // Semi-transparent overlay for readability
+            Positioned.fill(
+              child: Container(color: Colors.black.withOpacity(0.2)),
+            ),
+            // Content
+            SafeArea(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(24.w),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 80.h),
+
+                        // Title
+                        Text(
+                          'Check Your Email!',
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 40.sp,
+                                letterSpacing: 0.5,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withOpacity(0.5),
+                                    blurRadius: 10.r,
+                                    offset: Offset(0, 3.h),
                                   ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 30.h),
-                    GetBuilder<AuthController>(
-                      init: Get.find<AuthController>(),
-                      builder: (authController) {
-                        return Column(
-                          children: [
-                            CustomButton(
-                              buttonText: 'Check Verification',
-                              isLoading: authController.isLoading,
-                              onTap: () {
-                                authController.checkEmailVerification();
-                              },
-                            ),
-                            SizedBox(height: 12.h),
-                            CustomButton(
-                              buttonText: 'Resend Verification Email',
-                              onTap: () {
-                                authController.resendVerificationEmail();
-                              },
-                              buttonColor: Theme.of(
-                                context,
-                              ).colorScheme.tertiary,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    SizedBox(height: 20.h),
-                    TextButton(
-                      onPressed: () {
-                        Get.find<AuthController>().signOut();
-                        Get.offAll(() => LoginScreen());
-                      },
-                      child: Text(
-                        'Back to Login',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
+                                ],
+                              ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+                        SizedBox(height: 24.h),
+                        // Simple explanation card
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 28.h,
+                          ),
+                          // margin: EdgeInsets.symmetric(horizontal: 10.w),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWhite.withOpacity(0.95),
+                            borderRadius: BorderRadius.circular(28.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.3),
+                                blurRadius: 20.r,
+                                spreadRadius: 4.r,
+                                offset: Offset(0, 8.h),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // Main message
+                              Text(
+                                'We sent you a verification email!',
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(
+                                      color: AppTheme.textDark,
+                                      fontSize: 26.sp,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
+                                    ),
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(height: 16.h),
+                              // Email address in a highlighted box
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
+                                  vertical: 14.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.accentBlue.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(16.r),
+                                  border: Border.all(
+                                    color: AppTheme.accentBlue.withOpacity(0.3),
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // Text(
+                                    //   '📬',
+                                    //   style: TextStyle(fontSize: 20.sp),
+                                    // ),
+                                    // SizedBox(width: 10.w),
+                                    Flexible(
+                                      child: Text(
+                                        email,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.copyWith(
+                                              color: AppTheme.accentBlue,
+                                              fontSize: 18.sp,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: 24.h),
+                              // Divider
+                              Container(
+                                height: 1.h,
+                                width: double.infinity,
+                                color: AppTheme.textMedium.withOpacity(0.2),
+                              ),
+                              SizedBox(height: 24.h),
+                              // Instructions
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('💡', style: TextStyle(fontSize: 24.sp)),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Text(
+                                      'Ask a grown-up to help you check your email. Don\'t forget to check the spam folder too!',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color: AppTheme.textMedium,
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1.5,
+                                          ),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 40.h),
+                        // Single main button
+                        GetBuilder<AuthController>(
+                          builder: (authController) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20.w),
+                              child: CustomButton(
+                                buttonText: 'I\'m Done! ✅',
+                                isLoading: authController.isLoading,
+                                onTap: _checkVerification,
+                                buttonColor: AppTheme.accentBlueLight,
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(height: 20.h),
+                        // Small text link for resend (less prominent)
+                        TextButton(
+                          onPressed: _resendEmail,
+                          child: Text(
+                            'Didn\'t get the email? Ask a grown-up to send it again',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        SizedBox(height: 20.h),
+                        // Small text link for resend (less prominent)
+                        TextButton(
+                          onPressed: () => Get.find<AuthController>().signOut(),
+                          child: Text(
+                            'Go Back to Login?',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: AppTheme.surfaceWhite,
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        SizedBox(height: 40.h),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

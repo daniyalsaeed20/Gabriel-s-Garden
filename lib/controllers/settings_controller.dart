@@ -12,6 +12,7 @@ class SettingsController extends GetxController {
   bool _isSoundEffectsEnabled = true;
   bool _isPlaying = false;
   bool _isLoading = false;
+  bool _wasPlayingBeforePause = false;
 
   bool get isMusicEnabled => _isMusicEnabled;
   bool get isSoundEffectsEnabled => _isSoundEffectsEnabled;
@@ -99,7 +100,7 @@ class SettingsController extends GetxController {
       // Set loop mode before playing
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
       // Start playing
-      await _audioPlayer.play(AssetSource('sounds/background_music.wav'));
+      await _audioPlayer.play(AssetSource('sounds/garden_music.mp3'));
       _isPlaying = true;
     } catch (e) {
       debugPrint('Error playing music: $e');
@@ -123,6 +124,41 @@ class SettingsController extends GetxController {
       debugPrint('Error stopping music: $e');
     } finally {
       _isLoading = false;
+    }
+  }
+
+  /// Pause music when app goes to background
+  Future<void> pauseMusic() async {
+    if (!_isMusicEnabled) return;
+
+    try {
+      final currentState = _audioPlayer.state;
+      if (currentState == PlayerState.playing) {
+        _wasPlayingBeforePause = true;
+        await _audioPlayer.pause();
+      }
+    } catch (e) {
+      debugPrint('Error pausing music: $e');
+    }
+  }
+
+  /// Resume music when app comes to foreground
+  Future<void> resumeMusic() async {
+    if (!_isMusicEnabled || !_wasPlayingBeforePause) return;
+
+    try {
+      final currentState = _audioPlayer.state;
+      if (currentState == PlayerState.paused) {
+        await _audioPlayer.resume();
+        _wasPlayingBeforePause = false;
+      } else if (currentState == PlayerState.stopped) {
+        // If stopped, restart the music
+        await _startMusic();
+        _wasPlayingBeforePause = false;
+      }
+    } catch (e) {
+      debugPrint('Error resuming music: $e');
+      _wasPlayingBeforePause = false;
     }
   }
 

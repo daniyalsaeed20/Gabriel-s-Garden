@@ -7,8 +7,8 @@ class GratitudeEntryModel {
   String? userId;
   Timestamp? createdAt;
   String? attachedFlower;
-
-  
+  double? positionX; // X coordinate for flower position in garden
+  double? positionY; // Y coordinate for flower position in garden
 
   GratitudeEntryModel({
     this.id,
@@ -17,6 +17,8 @@ class GratitudeEntryModel {
     this.userId,
     this.createdAt,
     this.attachedFlower,
+    this.positionX,
+    this.positionY,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +28,8 @@ class GratitudeEntryModel {
       'userId': userId,
       'createdAt': createdAt ?? Timestamp.now(),
       'attachedFlower': attachedFlower,
+      'positionX': positionX,
+      'positionY': positionY,
     };
   }
 
@@ -38,6 +42,8 @@ class GratitudeEntryModel {
       userId: docData['userId'],
       createdAt: docData['createdAt'] as Timestamp?,
       attachedFlower: docData['attachedFlower'],
+      positionX: docData['positionX']?.toDouble(),
+      positionY: docData['positionY']?.toDouble(),
     );
   }
 }

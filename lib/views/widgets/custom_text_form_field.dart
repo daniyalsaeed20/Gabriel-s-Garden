@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 
 // ignore: must_be_immutable
 class CustomTextFormField extends StatefulWidget {
@@ -16,6 +17,7 @@ class CustomTextFormField extends StatefulWidget {
     this.borderColor,
     this.minLines,
     this.textCapitalization,
+    this.prefixIconColor,
   });
 
   final TextEditingController controller;
@@ -28,6 +30,7 @@ class CustomTextFormField extends StatefulWidget {
   bool obscureText = true;
   final Color? fillColor;
   final Color? borderColor;
+  final Color? prefixIconColor;
   final int? minLines;
   final TextCapitalization? textCapitalization;
 
@@ -41,24 +44,40 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     if (!widget.isPassword) {
       widget.obscureText = false;
     }
+
+    final fillColor = widget.fillColor ?? AppTheme.surfaceWhite;
+    final borderColor = widget.borderColor ?? AppTheme.primaryGreen;
+
     var inputBorder = OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: BorderSide(color: widget.borderColor ?? Theme.of(context).colorScheme.outline),
-        );
-    return TextFormField( 
-      textCapitalization: widget.textCapitalization??TextCapitalization.none,
-      maxLines:  widget.isPassword?1:null,
-      minLines: widget.isPassword?null:widget.minLines??1,
+      borderRadius: BorderRadius.circular(24.r),
+      borderSide: BorderSide(color: borderColor.withOpacity(0.5), width: 3),
+    );
+
+    return TextFormField(
+      textCapitalization:
+          widget.textCapitalization ?? TextCapitalization.sentences,
+      maxLines: widget.isPassword ? 1 : (widget.minLines ?? 1),
+      minLines: widget.isPassword ? 1 : (widget.minLines ?? 1),
       obscureText: widget.obscureText,
       keyboardType: widget.keyboardType,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        fontSize: 20.sp,
+        color: AppTheme.textDark,
+        fontWeight: FontWeight.w600,
+      ),
       decoration: InputDecoration(
         suffixIcon: widget.isPassword
             ? IconButton(
                 icon: widget.obscureText
-                    ? Icon(Icons.visibility_off, color: Color(0xFF565D6D))
+                    ? Icon(
+                        Icons.visibility_off,
+                        color: AppTheme.textMedium,
+                        size: 28.r,
+                      )
                     : Icon(
                         Icons.visibility,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: AppTheme.primaryGreen,
+                        size: 28.r,
                       ),
                 onPressed: () => setState(() {
                   widget.obscureText = !widget.obscureText;
@@ -66,18 +85,40 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
               )
             : null,
         labelText: widget.labelText,
-        labelStyle: Theme.of(context).textTheme.titleSmall,
-        hintText: widget.hintText,
-        hintStyle:Theme.of(context).textTheme.labelLarge ,
+        labelStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: AppTheme.textMedium,
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w700,
+        ),
+        hintText: widget.hintText ?? 'Type here... ✨',
+        hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          color: AppTheme.textMedium.withOpacity(0.6),
+          fontSize: 18.sp,
+        ),
         border: inputBorder,
-        focusedBorder: inputBorder,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24.r),
+          borderSide: BorderSide(color: borderColor, width: 4),
+        ),
         enabledBorder: inputBorder,
-        
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24.r),
+          borderSide: BorderSide(color: AppTheme.accentPink, width: 3),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24.r),
+          borderSide: BorderSide(color: AppTheme.accentPink, width: 4),
+        ),
         prefixIcon: widget.prefixIcon != null
-            ? Icon(widget.prefixIcon, color: Color(0xFF565D6D))
+            ? Icon(
+                widget.prefixIcon,
+                color: widget.prefixIconColor ?? AppTheme.primaryGreen,
+                size: 28.r,
+              )
             : null,
-        filled: widget.fillColor != null,
-        fillColor: widget.fillColor,
+        filled: true,
+        fillColor: fillColor,
+        contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       ),
       validator: widget.validator,
       controller: widget.controller,

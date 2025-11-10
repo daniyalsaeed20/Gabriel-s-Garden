@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/shared_garden_controller.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
@@ -8,7 +10,7 @@ import 'package:gratitude_garden/services/auth_services.dart';
 import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/views/screens/auth_screens/email_verification_screen.dart';
 import 'package:gratitude_garden/views/screens/auth_screens/login_screen.dart';
-import 'package:gratitude_garden/views/screens/nav_screens/nav_page.dart';
+import 'package:gratitude_garden/views/screens/home_screen.dart';
 import 'package:gratitude_garden/views/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,7 +53,7 @@ class AuthController extends GetxController {
         return;
       }
       if (userModel != null) {
-        Get.offAll(() => const NavPage());
+        Get.offAll(() => const HomeScreen());
       } else {
         signOut();
       }
@@ -79,12 +81,20 @@ class AuthController extends GetxController {
         email: email,
         password: password,
       );
-      _handleAuthFlow();
+      // // Show email verification popup instead of navigating
+      // Get.dialog(const EmailVerificationPopup(), barrierDismissible: false);
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      Get.snackbar(
+        'Oops! 😔',
+        _getChildFriendlyErrorMessage(e.toString()),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFE53935),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
     } finally {
       isLoading = false;
-      // update();
+      update();
     }
   }
 
@@ -93,12 +103,18 @@ class AuthController extends GetxController {
       isLoading = true;
       update();
       await AuthServices.signIn(email: email, password: password);
-      // _handleAuthFlow();
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      Get.snackbar(
+        'Oops! 😔',
+        _getChildFriendlyErrorMessage(e.toString()),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFE53935),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
     } finally {
       isLoading = false;
-      // update();
+      update();
     }
   }
 
@@ -160,15 +176,26 @@ class AuthController extends GetxController {
   /// Resend email verification
   Future<void> resendVerificationEmail() async {
     try {
-      isLoading = true;
-      update();
+      // isLoading = true;
+      // update();
       await AuthServices.sendEmailVerification();
       Get.snackbar(
-        'Success',
-        'Verification email sent! Please check your inbox.',
+        'Great! ✨',
+        'Verification email sent! Ask your parent to check the inbox. 📧',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFF4CAF50),
+        colorText: Colors.white,
+        borderRadius: 20.r,
       );
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      Get.snackbar(
+        'Oops! 😔',
+        _getChildFriendlyErrorMessage(e.toString()),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFE53935),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
     } finally {
       isLoading = false;
       update();
@@ -183,16 +210,86 @@ class AuthController extends GetxController {
       await AuthServices.reloadUser();
 
       if (AuthServices.isEmailVerified()) {
-        Get.snackbar('Success', 'Email verified successfully!');
+        Get.snackbar(
+          'Awesome! 🎉',
+          'Email verified! Welcome to your garden! 🌸',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFF4CAF50),
+          colorText: Colors.white,
+          borderRadius: 20.r,
+        );
+        Get.back(); // Close popup
         _handleAuthFlow();
       } else {
-        Get.snackbar('Email Not Verified', 'Please verify your email address.');
+        Get.snackbar(
+          'Not Yet! ⏳',
+          'Please ask your parent to check the email and click the link.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFFF9800),
+          colorText: Colors.white,
+          borderRadius: 20.r,
+        );
       }
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      Get.snackbar(
+        'Oops! 😔',
+        _getChildFriendlyErrorMessage(e.toString()),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFE53935),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
     } finally {
       isLoading = false;
       update();
     }
+  }
+
+  /// Send password reset email
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      isLoading = true;
+      update();
+      await AuthServices.sendPasswordResetEmail(email: email);
+      Get.snackbar(
+        'Great! ✨',
+        'Password reset email sent! Ask your parent to check the inbox. 📧',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFF4CAF50),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Oops! 😔',
+        _getChildFriendlyErrorMessage(e.toString()),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFE53935),
+        colorText: Colors.white,
+        borderRadius: 20.r,
+      );
+    } finally {
+      isLoading = false;
+      update();
+    }
+  }
+
+  /// Convert error messages to child-friendly language
+  String _getChildFriendlyErrorMessage(String error) {
+    if (error.toLowerCase().contains('user-not-found') ||
+        error.toLowerCase().contains('wrong-password')) {
+      return 'Hmm, that email or password doesn\'t look right. Ask your parent to help! 🤔';
+    } else if (error.toLowerCase().contains('email-already-in-use')) {
+      return 'This email is already used! Try logging in instead. 😊';
+    } else if (error.toLowerCase().contains('weak-password')) {
+      return 'Your password needs to be stronger! Ask your parent to help make it better. 🔒';
+    } else if (error.toLowerCase().contains('invalid-email')) {
+      return 'That email doesn\'t look right. Ask your parent to check it! 📧';
+    } else if (error.toLowerCase().contains('network')) {
+      return 'Oops! No internet connection. Check with your parent! 📡';
+    } else if (error.toLowerCase().contains('too-many-requests')) {
+      return 'Too many tries! Wait a bit and ask your parent to help. ⏰';
+    }
+    return 'Something went wrong. Ask your parent to help! 😊';
   }
 }

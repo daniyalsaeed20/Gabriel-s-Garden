@@ -19,19 +19,30 @@ class GratitudeController extends GetxController {
   bool isLoading = false;
 
   final List<String> questions = [
-    'What small, everyday joy brought a smile to your face today?',
-    'Who is someone you appreciate and why?',
-    'What is a recent accomplishment you are proud of?',
-    'What is something beautiful you noticed in nature today?',
-    'What is a skill or talent you are grateful to have?',
-    'What is a challenge you overcame recently and what did you learn from it?',
-    'What is a favorite memory that makes you smile?',
-    'What is something you are looking forward to and why?',
-    'What is a kind gesture someone did for you recently?',
-    'What is something about your home that makes you feel safe and comfortable?',
+    '🌸 What made you smile today?',
+    '💝 Who are you thankful for today?',
+    '⭐ What did you do that made you proud?',
+    '🌺 What beautiful thing did you see in nature?',
+    '🎨 What special talent are you happy you have?',
+    '💪 What challenge did you overcome today?',
+    '😊 What happy memory makes you smile?',
+    '🎉 What are you excited about?',
+    '🤗 Who was kind to you today?',
+    '🏠 What makes your home special?',
+    '🌞 What made today a good day?',
+    '🎁 What gift are you grateful for?',
+    '🍎 What yummy food are you thankful for?',
+    '👨‍👩‍👧‍👦 What do you love about your family?',
+    '🐾 What animal friend are you grateful for?',
+    '📚 What did you learn today that was fun?',
+    '🎵 What music or sound made you happy?',
+    '🌈 What color made you smile today?',
+    '🎨 What creative thing did you do today?',
+    '💤 What made you feel cozy and safe?',
   ];
 
   String todayQuestion = '';
+  String? _lastDailyQuestion; // Store today's daily question
 
   @override
   void onInit() {
@@ -39,14 +50,45 @@ class GratitudeController extends GetxController {
     getTodayQuestion();
   }
 
+  /// Get today's question based on date seed (same question all day)
   void getTodayQuestion() {
-    todayQuestion = questions[Random().nextInt(questions.length)];
+    final today = DateTime.now();
+    final dateSeed = '${today.year}-${today.month}-${today.day}';
+
+    // Use date as seed for consistent daily question
+    final seed = dateSeed.hashCode;
+    final random = Random(seed);
+
+    // Shuffle questions based on date seed
+    final shuffledQuestions = List<String>.from(questions);
+    shuffledQuestions.shuffle(random);
+
+    // Get first question from shuffled list
+    todayQuestion = shuffledQuestions.first;
+    _lastDailyQuestion = todayQuestion;
+    update();
+  }
+
+  /// Get a new random question after answering (different from today's daily question)
+  void getNewQuestionAfterAnswer() {
+    final availableQuestions = questions
+        .where((q) => q != _lastDailyQuestion)
+        .toList();
+    if (availableQuestions.isEmpty) {
+      // If only one question, just use it
+      todayQuestion = questions[Random().nextInt(questions.length)];
+    } else {
+      todayQuestion =
+          availableQuestions[Random().nextInt(availableQuestions.length)];
+    }
     update();
   }
 
   Future<void> submitGratitude({
     required FlowerModel flower,
     required String gardenId,
+    double? positionX,
+    double? positionY,
   }) async {
     try {
       isLoading = true;
@@ -56,6 +98,8 @@ class GratitudeController extends GetxController {
         entry: gratitudeEntryTextController.text.trim(),
         userId: FirebaseAuth.instance.currentUser?.uid,
         attachedFlower: flower.name,
+        positionX: positionX,
+        positionY: positionY,
       );
       final results = await Future.wait([
         _setLastGratitudeEntry(gardenId),
@@ -76,7 +120,7 @@ class GratitudeController extends GetxController {
       ]);
 
       gratitudeEntryTextController.clear();
-      getTodayQuestion();
+      getNewQuestionAfterAnswer(); // Shuffle to new question after answering
       if (!hasTodayStreak) {
         Get.to(StreakPage());
       } else {

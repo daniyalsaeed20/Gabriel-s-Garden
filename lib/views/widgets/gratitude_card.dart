@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
@@ -23,11 +24,23 @@ class GratitudeCard extends StatelessWidget {
   final GratitudeEntryModel gratitude;
   final UserModel userModel;
   final int index;
+
+  bool _isFlowerLocked(FlowerModel flower) {
+    final authController = Get.find<AuthController>();
+    final unlockedIds = authController.userModel?.unlockedFlowers ?? [];
+    final flowerIndex = FlowerController.allFlowers.indexWhere(
+      (f) => f.name == flower.name,
+    );
+    return flowerIndex == -1 || !unlockedIds.contains(flowerIndex.toString());
+  }
+
   @override
   Widget build(BuildContext context) {
     FlowerModel flower = FlowerController.allFlowers.firstWhere(
       (x) => x.name == gratitude.attachedFlower,
     );
+    final isLocked = _isFlowerLocked(flower);
+    
     return StaggeredAnimation(
       index: index,
       child: GestureDetector(
@@ -49,6 +62,7 @@ class GratitudeCard extends StatelessWidget {
                 width: 100.w,
                 animateOnMount: true,
                 showFloating: true,
+                isLocked: isLocked,
               ),
               Row(
                 children: [

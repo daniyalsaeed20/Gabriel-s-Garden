@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/utils/app_extentions.dart';
+import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
@@ -23,6 +24,7 @@ class FriendGardenCard extends StatelessWidget {
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withOpacity(0.07),
         ),
+        color: AppTheme.surfaceWhite,
         borderRadius: BorderRadius.circular(16.r),
       ),
       padding: EdgeInsets.all(10.r),
@@ -32,8 +34,9 @@ class FriendGardenCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           UserAvatar(
-            avatarPath: avatarsList[owner.avatarIndex??0],
-            radius: 30.r),
+            avatarPath: avatarsList[owner.avatarIndex ?? 0],
+            radius: 30.r,
+          ),
           Text(
             owner.displayName ?? '',
             style: Theme.of(context).textTheme.bodyMedium,
