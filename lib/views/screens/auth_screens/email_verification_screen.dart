@@ -217,7 +217,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                   SizedBox(width: 12.w),
                                   Expanded(
                                     child: Text(
-                                      'Ask a grown-up to help you check your email. Don\'t forget to check the spam folder too!',
+                                      'Ask a grown-up to help you check your email. Don\'t forget to check your spam folder too!',
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyLarge

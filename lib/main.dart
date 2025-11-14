@@ -66,7 +66,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
       builder: (context, child) => GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Gratitude Garden',
+        title: 'Gabrielle\'s Garden',
         theme: AppTheme.lightTheme,
         defaultTransition: Transition.fadeIn,
         transitionDuration: const Duration(milliseconds: 300),

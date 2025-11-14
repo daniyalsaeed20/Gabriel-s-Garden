@@ -8,6 +8,11 @@ class GardenController extends GetxController {
   bool _isGardenViewMode = false;
   GratitudeEntryModel? _selectedEntry;
 
+  // Maximum number of flowers that can fit in the garden
+  // Based on grass area (bottom 1/3 of screen) and minimum spacing (80px)
+  // User estimate: ~150 flowers can completely fill the grass area
+  static const int MAX_GARDEN_FLOWERS = 150;
+
   List<GratitudeEntryModel> get gratitudeEntries => _gratitudeEntries;
   bool get isGardenViewMode => _isGardenViewMode;
   GratitudeEntryModel? get selectedEntry => _selectedEntry;

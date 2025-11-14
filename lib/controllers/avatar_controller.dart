@@ -20,11 +20,6 @@ class AvatarController extends GetxController {
     AppImages.avatar8,
     AppImages.avatar9,
     AppImages.avatar10,
-    AppImages.avatar11,
-    AppImages.avatar12,
-    AppImages.avatar13,
-    AppImages.avatar14,
-    AppImages.avatar15,
   ];
 
   var selectedIndex = 0.obs;
@@ -33,7 +28,9 @@ class AvatarController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    selectedIndex.value = user.avatarIndex ?? 0;
+    // Clamp avatarIndex to valid range (0-9) for existing users who may have selected old avatars 11-15
+    final userAvatarIndex = user.avatarIndex ?? 0;
+    selectedIndex.value = userAvatarIndex.clamp(0, avatarsList.length - 1);
   }
 
   void selectAvatar(int index) {

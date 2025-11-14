@@ -36,9 +36,10 @@ class GratitudeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    FlowerModel flower = FlowerController.allFlowers.firstWhere(
-      (x) => x.name == gratitude.attachedFlower,
-    );
+    FlowerModel? flower = FlowerController.getFlowerByName(gratitude.attachedFlower);
+    if (flower == null) {
+      flower = FlowerController.allFlowers.first; // Fallback to first flower
+    }
     final isLocked = _isFlowerLocked(flower);
     
     return StaggeredAnimation(
@@ -67,7 +68,7 @@ class GratitudeCard extends StatelessWidget {
               Row(
                 children: [
                   UserAvatar(
-                    avatarPath: avatarsList[userModel.avatarIndex ?? 0],
+                    avatarPath: avatarsList[(userModel.avatarIndex ?? 0).clamp(0, avatarsList.length - 1)],
                     radius: 18,
                   ),
                   SizedBox(width: 10.w),

@@ -99,7 +99,7 @@ class _SplashScreenState extends State<SplashScreen>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Gratitude Garden',
+                            'Gabrielle\'s Garden',
                             // style: Theme.of(context).textTheme.headlineLarge
                             //     ?.copyWith(
                             //       color: AppTheme.textDark,

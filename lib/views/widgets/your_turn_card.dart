@@ -30,7 +30,7 @@ class YourTurnCard extends StatelessWidget {
           Row(
             children: [
               UserAvatar(
-                avatarPath: avatarsList[owner.avatarIndex ?? 0],
+                avatarPath: avatarsList[(owner.avatarIndex ?? 0).clamp(0, avatarsList.length - 1)],
                 radius: 20.r,
               ),
               SizedBox(width: 12.w),

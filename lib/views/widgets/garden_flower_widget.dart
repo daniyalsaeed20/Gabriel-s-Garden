@@ -14,15 +14,7 @@ class GardenFlowerWidget extends StatelessWidget {
   const GardenFlowerWidget({super.key, required this.entry, this.onTap});
 
   FlowerModel? _getFlowerFromEntry() {
-    if (entry.attachedFlower == null) return null;
-
-    try {
-      return FlowerController.allFlowers.firstWhere(
-        (flower) => flower.name == entry.attachedFlower,
-      );
-    } catch (e) {
-      return null;
-    }
+    return FlowerController.getFlowerByName(entry.attachedFlower);
   }
 
   bool _isFlowerLocked(FlowerModel flower) {

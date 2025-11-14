@@ -97,18 +97,51 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               inviteCode: code,
             );
             if (garden != null && garden.ownerId != null) {
-              await SharedGardenController.joinGarden(code);
-              // Mark as processed so it won't be processed again
-              await SharedGardenController.markInitialLinkAsProcessed(code);
-              // Get owner information
-              final owner = await DbServices.getUserData(garden.ownerId!);
-              // Show garden joined view after joining
-              if (mounted) {
-                await Future.delayed(const Duration(milliseconds: 500));
+              try {
+                // Check if garden is full before joining
+                final currentParticipants = garden.participantsList?.length ?? 0;
+                if (currentParticipants >= 10) {
+                  if (mounted) {
+                    Get.snackbar(
+                      'Garden Full! 🌸',
+                      'This garden is full! Only 10 people can join a garden.',
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: AppTheme.accentPink.withOpacity(0.9),
+                      colorText: Colors.white,
+                      borderRadius: 20.r,
+                      duration: const Duration(seconds: 3),
+                    );
+                  }
+                  return;
+                }
+                
+                await SharedGardenController.joinGarden(code);
+                // Mark as processed so it won't be processed again
+                await SharedGardenController.markInitialLinkAsProcessed(code);
+                // Get owner information
+                final owner = await DbServices.getUserData(garden.ownerId!);
+                // Show garden joined view after joining
                 if (mounted) {
-                  homeController.showGardenJoinedView(
-                    ownerName: owner?.displayName,
-                    ownerAvatarIndex: owner?.avatarIndex,
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  if (mounted) {
+                    homeController.showGardenJoinedView(
+                      ownerName: owner?.displayName,
+                      ownerAvatarIndex: owner?.avatarIndex,
+                    );
+                  }
+                }
+              } catch (e) {
+                if (mounted) {
+                  Get.snackbar(
+                    'Error',
+                    e.toString().contains('full') 
+                        ? 'This garden is full! Only 10 people can join a garden. 🌸'
+                        : 'Failed to join garden: ${e.toString()}',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppTheme.accentPink.withOpacity(0.9),
+                    colorText: Colors.white,
+                    borderRadius: 20.r,
+                    duration: const Duration(seconds: 3),
                   );
                 }
               }
@@ -126,16 +159,49 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               inviteCode: code,
             );
             if (garden != null && garden.ownerId != null) {
-              await SharedGardenController.joinGarden(code);
-              // Get owner information
-              final owner = await DbServices.getUserData(garden.ownerId!);
-              // Show garden joined view after joining
-              if (mounted) {
-                await Future.delayed(const Duration(milliseconds: 500));
+              try {
+                // Check if garden is full before joining
+                final currentParticipants = garden.participantsList?.length ?? 0;
+                if (currentParticipants >= 10) {
+                  if (mounted) {
+                    Get.snackbar(
+                      'Garden Full! 🌸',
+                      'This garden is full! Only 10 people can join a garden.',
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: AppTheme.accentPink.withOpacity(0.9),
+                      colorText: Colors.white,
+                      borderRadius: 20.r,
+                      duration: const Duration(seconds: 3),
+                    );
+                  }
+                  return;
+                }
+                
+                await SharedGardenController.joinGarden(code);
+                // Get owner information
+                final owner = await DbServices.getUserData(garden.ownerId!);
+                // Show garden joined view after joining
                 if (mounted) {
-                  homeController.showGardenJoinedView(
-                    ownerName: owner?.displayName,
-                    ownerAvatarIndex: owner?.avatarIndex,
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  if (mounted) {
+                    homeController.showGardenJoinedView(
+                      ownerName: owner?.displayName,
+                      ownerAvatarIndex: owner?.avatarIndex,
+                    );
+                  }
+                }
+              } catch (e) {
+                if (mounted) {
+                  Get.snackbar(
+                    'Error',
+                    e.toString().contains('full') 
+                        ? 'This garden is full! Only 10 people can join a garden. 🌸'
+                        : 'Failed to join garden: ${e.toString()}',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppTheme.accentPink.withOpacity(0.9),
+                    colorText: Colors.white,
+                    borderRadius: 20.r,
+                    duration: const Duration(seconds: 3),
                   );
                 }
               }
@@ -166,6 +232,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
+    }
+
+    // Check if garden is full before allowing new entry
+    final garden = await DbServices.getGarden(gardenId: gardenId);
+    if (garden != null) {
+      final totalEntries = garden.totalEntries ?? 0;
+      if (totalEntries >= GardenController.MAX_GARDEN_FLOWERS) {
+        Get.snackbar(
+          'Garden Full! 🌸',
+          'Your garden is full! You\'ve planted ${GardenController.MAX_GARDEN_FLOWERS} beautiful flowers!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
+          colorText: Colors.white,
+          borderRadius: 20.r,
+          duration: const Duration(seconds: 3),
+        );
+        return;
+      }
     }
 
     final selectedFlower = flowerController.selectedFlower;
@@ -210,6 +294,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
       // Add entry to local list
       gardenController.addGratitudeEntry(entry);
+
+      // Get updated garden to check totalEntries for flower unlock
+      final updatedGarden = await DbServices.getGarden(gardenId: gardenId);
+      final totalEntries = updatedGarden?.totalEntries ?? 0;
+
+      // Check for flower unlock based on gratitude count
+      if (totalEntries > 0) {
+        await flowerController.checkAndUnlockFlower(totalEntries);
+      }
 
       // Clear form and get new question
       gratitudeController.gratitudeEntryTextController.clear();
@@ -261,6 +354,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       return;
     }
 
+    // Check if garden is full before allowing new entry
+    final garden = await DbServices.getGarden(gardenId: gardenId);
+    if (garden != null) {
+      final totalEntries = garden.totalEntries ?? 0;
+      if (totalEntries >= GardenController.MAX_GARDEN_FLOWERS) {
+        Get.snackbar(
+          'Garden Full! 🌸',
+          'This garden is full! It has ${GardenController.MAX_GARDEN_FLOWERS} beautiful flowers!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
+          colorText: Colors.white,
+          borderRadius: 20.r,
+          duration: const Duration(seconds: 3),
+        );
+        return;
+      }
+    }
+
     final selectedFlower = flowerController.selectedFlower;
 
     // Generate position for the new flower
@@ -300,6 +411,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         if (!hasTodayStreak)
           DbServices.addStreak(StreakModel(userId: entry.userId)),
       ]);
+
+      // Get user's own garden to check totalEntries for flower unlock
+      final userGardenId = authController.userModel?.myGardenId;
+      if (userGardenId != null) {
+        final userGarden = await DbServices.getGarden(gardenId: userGardenId);
+        final totalEntries = userGarden?.totalEntries ?? 0;
+        
+        // Check for flower unlock based on gratitude count in user's own garden
+        if (totalEntries > 0) {
+          await flowerController.checkAndUnlockFlower(totalEntries);
+        }
+      }
 
       // Clear form and get new question
       gratitudeController.gratitudeEntryTextController.clear();
@@ -393,13 +516,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   void _showGratitudeEntryDetails(GratitudeEntryModel entry) {
     final isCurrentUser = entry.userId == authController.userModel?.uid;
-    final flower = entry.attachedFlower != null
-        ? FlowerController.allFlowers.firstWhere(
-            (f) => f.name == entry.attachedFlower,
-            orElse: () => FlowerController.allFlowers.first,
-          )
-        : null;
-    final isUnlocked = flower != null ? _isFlowerUnlocked(flower.name) : false;
+    final flower = FlowerController.getFlowerByName(entry.attachedFlower) 
+        ?? FlowerController.allFlowers.first;
+    final isUnlocked = _isFlowerUnlocked(flower.name);
 
     Get.bottomSheet(
       Container(
@@ -438,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             shape: BoxShape.circle,
                           ),
                           child: Image.asset(
-                            flower?.lockedImageUrl ?? '',
+                            flower.lockedImageUrl ?? '',
                             width: 60.w,
                             height: 60.h,
                           ),
@@ -468,7 +587,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       builder: (context, snapshot) {
                         final user = snapshot.data;
                         final displayName = user?.displayName ?? 'Someone';
-                        final avatarIndex = user?.avatarIndex ?? 0;
+                        final avatarIndex = (user?.avatarIndex ?? 0).clamp(0, avatarsList.length - 1);
                         final timeText = entry.createdAt != null
                             ? _formatRelativeTime(entry.createdAt!.toDate())
                             : 'recently';
@@ -753,9 +872,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         // Flowers overlay - only clickable in garden view mode
         GetBuilder<GardenController>(
           builder: (controller) {
-            return FadeTransition(
-              opacity: _gardenFadeAnimation,
-              child: Positioned.fill(
+            return Positioned.fill(
+              child: FadeTransition(
+                opacity: _gardenFadeAnimation,
                 child: Stack(
                   children: controller.gratitudeEntries.map((entry) {
                     return GardenFlowerWidget(
@@ -830,9 +949,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   return GratitudeEntryModel.fromDocumentSnapshot(doc);
                 }).toList();
 
-                return FadeTransition(
-                  opacity: _gardenFadeAnimation,
-                  child: Positioned.fill(
+                return Positioned.fill(
+                  child: FadeTransition(
+                    opacity: _gardenFadeAnimation,
                     child: Stack(
                       children: entries.map((entry) {
                         return GardenFlowerWidget(
@@ -1105,7 +1224,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     child: _buildMenuCard(
                       context,
                       emoji: '💭',
-                      title: 'Answer Today\'s Question',
+                      title: 'What are you grateful for?',
                       gradientColors: [
                         AppTheme.accentBlue,
                         AppTheme.accentBlueLight,
@@ -1818,7 +1937,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               decoration: BoxDecoration(
-                                color: AppTheme.surfaceWhite.withOpacity(0.2),
+                                color: Colors.white,
                                 borderRadius: BorderRadius.circular(20.r),
                                 border: Border.all(
                                   color:
@@ -2049,99 +2168,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       // continue arrow icon
                       buttonText: 'Continue \u2192',
                       buttonColor: AppTheme.secondaryOrange,
-                      onTap: () async {
-                        // Check if new flower is unlocked
-                        final userId = authController.userModel?.uid ?? '';
-                        final streakData = await getStreakData(userId);
-                        final currentStreak = streakData.$1;
-
-                        // Get current unlocked flowers
-                        final unlockedFlowers =
-                            authController.userModel?.unlockedFlowers ?? [];
-
-                        // Check if a new flower should be unlocked
-                        final unlockPlan = flowerController.unlockPlan;
-                        final specialMapping = flowerController.specialMapping;
-
-                        int? newFlowerIndex;
-
-                        // First, check if garden has exactly one entry (first entry unlock)
-                        final gardenId = authController.userModel?.myGardenId;
-                        if (gardenId != null) {
-                          final garden = await DbServices.getGarden(
-                            gardenId: gardenId,
-                          );
-                          if (garden != null && garden.totalEntries == 1) {
-                            // Unlock a random flower when garden has only one entry
-                            final availableIndexes =
-                                List.generate(
-                                  FlowerController.allFlowers.length,
-                                  (i) => i,
-                                )..removeWhere(
-                                  (i) => unlockedFlowers.contains(i.toString()),
-                                );
-
-                            if (availableIndexes.isNotEmpty) {
-                              newFlowerIndex =
-                                  availableIndexes[(DateTime.now()
-                                          .millisecondsSinceEpoch %
-                                      availableIndexes.length)];
-                            }
-                          }
-                        }
-
-                        // If no unlock from entry count, check streak-based unlock
-                        if (newFlowerIndex == null) {
-                          // Check if this streak unlocks a flower
-                          if (unlockPlan.containsKey(currentStreak)) {
-                            final unlockType = unlockPlan[currentStreak];
-                            if (unlockType == 'random') {
-                              // Find a random unowned flower
-                              final availableIndexes =
-                                  List.generate(
-                                    FlowerController.allFlowers.length,
-                                    (i) => i,
-                                  )..removeWhere(
-                                    (i) =>
-                                        unlockedFlowers.contains(i.toString()),
-                                  );
-
-                              if (availableIndexes.isNotEmpty) {
-                                newFlowerIndex =
-                                    availableIndexes[(DateTime.now()
-                                            .millisecondsSinceEpoch %
-                                        availableIndexes.length)];
-                              }
-                            } else {
-                              // Special flower
-                              newFlowerIndex = specialMapping[currentStreak];
-                            }
-                          }
-                        }
-
-                        if (newFlowerIndex != null &&
-                            !unlockedFlowers.contains(
-                              newFlowerIndex.toString(),
-                            )) {
-                          // Unlock the flower
-                          unlockedFlowers.add(newFlowerIndex.toString());
-                          await DbServices.updateUserUnlockedFlowers(
-                            userId: userId,
-                            newFlowerId: newFlowerIndex.toString(),
-                          );
-
-                          // Update auth controller
-                          authController.userModel?.unlockedFlowers =
-                              unlockedFlowers;
-                          authController.update();
-
-                          // Show unlock view
-                          controller.closeStreakView();
-                          controller.openNewFlowerUnlockedView(newFlowerIndex);
-                        } else {
-                          // No new flower - just hide streak view
-                          controller.closeStreakView();
-                        }
+                      onTap: () {
+                        // Flower unlock is now checked automatically after gratitude submission
+                        // No need to check here - just close the streak view
+                        controller.closeStreakView();
                       },
                     ),
                   ),
@@ -2239,8 +2269,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               padding: EdgeInsets.symmetric(horizontal: 6.w),
                               child: UserAvatar(
                                 avatarPath:
-                                    avatarsList[homeController
-                                        .joinedGardenOwnerAvatarIndex!],
+                                    avatarsList[(homeController
+                                        .joinedGardenOwnerAvatarIndex!).clamp(0, avatarsList.length - 1)],
                                 radius: 18.sp,
                               ),
                             ),

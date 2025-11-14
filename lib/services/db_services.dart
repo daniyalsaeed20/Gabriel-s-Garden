@@ -213,6 +213,17 @@ class DbServices {
     required String userId,
   }) async {
     try {
+      // Check if garden is full (max 10 people)
+      final garden = await getGarden(gardenId: gardenId);
+      if (garden == null) {
+        throw Exception('Garden not found');
+      }
+      
+      final currentParticipants = garden.participantsList?.length ?? 0;
+      if (currentParticipants >= 10) {
+        throw Exception('This garden is full! Only 10 people can join a garden. 🌸');
+      }
+      
       await gardenRef.doc(gardenId).update({
         'participantsList': FieldValue.arrayUnion([userId]),
       });

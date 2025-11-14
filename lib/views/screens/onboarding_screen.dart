@@ -20,7 +20,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final List<OnboardingPageData> _pages = [
     OnboardingPageData(
-      title: 'Hi! This is Gratitude Garden!',
+      title: 'Hi! This is Gabrielle\'s Garden!',
       description:
           'Tell us what makes you happy! Your garden will grow big and beautiful!',
       gradientColors: [AppTheme.accentBlue, AppTheme.accentBlueLight],

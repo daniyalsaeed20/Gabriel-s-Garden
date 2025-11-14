@@ -114,7 +114,7 @@ class _CustomButtonState extends State<CustomButton>
       width: widget.isExpanded ? double.infinity : null,
       padding: EdgeInsets.symmetric(
         vertical: widget.isDense ? 14.r : 20.r,
-        horizontal: 32.r,
+        horizontal: widget.isDense ? 20.r : 32.r,
       ),
       constraints: BoxConstraints(minHeight: 56.h),
       decoration: BoxDecoration(
@@ -159,6 +159,8 @@ class _CustomButtonState extends State<CustomButton>
                         fontWeight: FontWeight.w700,
                       ),
                       textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
             )
           : widget.isLoading
@@ -176,6 +178,9 @@ class _CustomButtonState extends State<CustomButton>
                 color: textColor,
                 fontWeight: FontWeight.w700,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
     );
   }

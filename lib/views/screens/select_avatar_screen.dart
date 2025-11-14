@@ -56,6 +56,7 @@ class AvatarSelectionScreen extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   decoration: BoxDecoration(
+                    color: Colors.white,
                     border: Border.all(
                       color: isSelected ? Colors.green : Colors.transparent,
                       width: 3,

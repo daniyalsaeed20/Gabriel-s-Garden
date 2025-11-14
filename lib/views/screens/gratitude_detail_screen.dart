@@ -25,10 +25,8 @@ class GratitudeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final FlowerModel flower = FlowerController.allFlowers.firstWhere(
-      (x) => x.name == gratitude.attachedFlower,
-      orElse: () => FlowerController.allFlowers.first,
-    );
+    final FlowerModel flower = FlowerController.getFlowerByName(gratitude.attachedFlower) 
+        ?? FlowerController.allFlowers.first;
     final isLocked = _isFlowerLocked(flower);
     
     return Scaffold(
@@ -98,14 +96,30 @@ class GratitudeDetailScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Image.asset(
-                      isLocked && flower.lockedImageUrl != null
-                          ? flower.lockedImageUrl!
-                          : flower.imageUrl ?? '',
-                      width: 200.w,
-                      height: 200.h,
-                      fit: BoxFit.contain,
-                    ),
+                    child: isLocked
+                        ? ColorFiltered(
+                            colorFilter: const ColorFilter.matrix([
+                              0.2126, 0.7152, 0.0722, 0, 0, // Red channel
+                              0.2126, 0.7152, 0.0722, 0, 0, // Green channel
+                              0.2126, 0.7152, 0.0722, 0, 0, // Blue channel
+                              0, 0, 0, 1, 0, // Alpha channel
+                            ]),
+                            child: Opacity(
+                              opacity: 0.6,
+                              child: Image.asset(
+                                flower.lockedImageUrl ?? flower.imageUrl ?? '',
+                                width: 200.w,
+                                height: 200.h,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          )
+                        : Image.asset(
+                            flower.imageUrl ?? '',
+                            width: 200.w,
+                            height: 200.h,
+                            fit: BoxFit.contain,
+                          ),
                   ),
                 ),
                 SizedBox(height: 32.h),

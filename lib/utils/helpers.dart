@@ -11,9 +11,4 @@ final List<String> avatarsList = [
   AppImages.avatar8,
   AppImages.avatar9,
   AppImages.avatar10,
-  AppImages.avatar11,
-  AppImages.avatar12,
-  AppImages.avatar13,
-  AppImages.avatar14,
-  AppImages.avatar15,
 ];

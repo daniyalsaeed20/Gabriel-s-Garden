@@ -13,10 +13,10 @@ class UserAvatar extends StatelessWidget {
     radius ??= 43.r;
     return CircleAvatar(
       radius: radius,
-      backgroundColor: Theme.of(context).colorScheme.secondary,
+      backgroundColor: Colors.white,
       child: CircleAvatar(
         radius: (radius!) - (3.r),
-        backgroundColor: Theme.of(context).colorScheme.secondary,
+        backgroundColor: Colors.white,
         backgroundImage: AssetImage(avatarPath),
       ),
     );

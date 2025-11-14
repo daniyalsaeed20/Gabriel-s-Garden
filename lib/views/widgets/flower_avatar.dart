@@ -63,11 +63,10 @@ class _FlowerAvatarState extends State<FlowerAvatar>
 
   @override
   Widget build(BuildContext context) {
-    // // Use locked image if flower is locked, otherwise use unlocked image
-    // final imageUrl = widget.isLocked && widget.flower.lockedImageUrl != null
-    //     ? widget.flower.lockedImageUrl!
-    //     : widget.flower.imageUrl!;
-    final imageUrl = widget.flower.lockedImageUrl ?? '';
+    // Use locked image if flower is locked, otherwise use unlocked image
+    final imageUrl = widget.isLocked && widget.flower.lockedImageUrl != null
+        ? widget.flower.lockedImageUrl!
+        : widget.flower.imageUrl ?? '';
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -91,7 +90,20 @@ class _FlowerAvatarState extends State<FlowerAvatar>
                 borderRadius: BorderRadius.circular(20.r),
                 color: AppTheme.surfaceWhite,
               ),
-              child: Image.asset(imageUrl, fit: BoxFit.contain),
+              child: widget.isLocked
+                  ? ColorFiltered(
+                      colorFilter: const ColorFilter.matrix([
+                        0.2126, 0.7152, 0.0722, 0, 0, // Red channel
+                        0.2126, 0.7152, 0.0722, 0, 0, // Green channel
+                        0.2126, 0.7152, 0.0722, 0, 0, // Blue channel
+                        0, 0, 0, 1, 0, // Alpha channel
+                      ]),
+                      child: Opacity(
+                        opacity: 0.6,
+                        child: Image.asset(imageUrl, fit: BoxFit.contain),
+                      ),
+                    )
+                  : Image.asset(imageUrl, fit: BoxFit.contain),
             ),
           );
         },

@@ -4,12 +4,13 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/home_controller.dart';
+import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/views/widgets/flower_avatar.dart';
 
 class MyFlowersScreen extends StatelessWidget {
   const MyFlowersScreen({super.key, required this.streak});
-  final int streak;
+  final int streak; // Keep for backward compatibility, but we'll use totalEntries instead
   @override
   Widget build(BuildContext context) {
     final flowerController = Get.find<FlowerController>();
@@ -22,115 +23,122 @@ class MyFlowersScreen extends StatelessWidget {
     final unlockedCount = unlockedIds.length;
     final progress = unlockedCount / totalFlowers;
 
-    final nextMilestone = flowerController.unlockPlan.keys
-        .where((streakDay) => streakDay > streak)
-        .fold<int?>(null, (prev, e) => prev == null || e < prev ? e : prev);
+    // Get next unlock threshold based on gratitude count
+    final userGardenId = user?.myGardenId;
+    return FutureBuilder<int>(
+      future: userGardenId != null
+          ? DbServices.getGarden(gardenId: userGardenId).then((garden) => garden?.totalEntries ?? 0)
+          : Future.value(0),
+      builder: (context, snapshot) {
+        final totalGratitudes = snapshot.data ?? 0;
+        
+        // Find next unlock threshold
+        final nextThreshold = flowerController.gratitudeUnlockThresholds
+            .firstWhere(
+              (threshold) => threshold > totalGratitudes,
+              orElse: () => -1,
+            );
+        
+        final gratitudesLeft = nextThreshold > 0
+            ? (nextThreshold - totalGratitudes).clamp(0, 999)
+            : 0;
 
-    final nextUnlockType = nextMilestone != null
-        ? flowerController.unlockPlan[nextMilestone]
-        : null;
-
-    final daysLeft = nextMilestone != null
-        ? (nextMilestone - streak).clamp(0, 999)
-        : 0;
-
-    return SafeArea(
-      child: Stack(
-        children: [
-          // Full screen scrollable content
-          SingleChildScrollView(
-            padding: EdgeInsets.all(20.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Spacer for cross button
-                SizedBox(height: 60.h),
-                // Header section
-                Row(
+        return SafeArea(
+          child: Stack(
+            children: [
+              // Full screen scrollable content
+              SingleChildScrollView(
+                padding: EdgeInsets.all(20.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: EdgeInsets.all(12.r),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceWhite.withOpacity(0.3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text('🌸', style: TextStyle(fontSize: 32.sp)),
+                    // Spacer for cross button
+                    SizedBox(height: 60.h),
+                    // Header section
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(12.r),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWhite.withOpacity(0.3),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text('🌸', style: TextStyle(fontSize: 32.sp)),
+                        ),
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: Text(
+                            'My Flowers',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 16.w),
-                    Expanded(
-                      child: Text(
-                        'My Flowers',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    SizedBox(height: 20.h),
+                    // Progress section
+                    Text(
+                      "You have unlocked $unlockedCount of $totalFlowers flowers",
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Colors.white,
+                        fontSize: 20.sp,
+                        letterSpacing: 0.5,
+                        height: 1.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    SizedBox(height: 12.h),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(50.r),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        backgroundColor: Colors.white.withOpacity(0.3),
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        minHeight: 8.h,
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    // Flower Grid
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: FlowerController.allFlowers.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 5.h,
+                        crossAxisSpacing: 5.w,
+                      ),
+                      itemBuilder: (context, index) {
+                        final flower = FlowerController.allFlowers[index];
+                        final isUnlocked = unlockedIds.contains(index.toString());
+                        final isLocked = !isUnlocked;
+
+                        return _FlowerWithTooltip(
+                          flower: flower,
+                          isLocked: isLocked,
+                          index: index,
+                          totalGratitudes: totalGratitudes,
+                          flowerController: flowerController,
+                        );
+                      },
+                    ),
+                    SizedBox(height: 24.h),
+                    // Next Bloom Section - Redesigned
+                    if (nextThreshold > 0)
+                      _buildNextBloomSection(
+                        context: context,
+                        nextThreshold: nextThreshold,
+                        gratitudesLeft: gratitudesLeft,
+                        totalGratitudes: totalGratitudes,
+                      ),
+                    SizedBox(height: 20.h),
                   ],
                 ),
-                SizedBox(height: 20.h),
-                // Progress section
-                Text(
-                  "You've collected $unlockedCount of $totalFlowers flowers",
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    letterSpacing: 0.5,
-                    height: 1.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 12.h),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(50.r),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: Colors.white.withOpacity(0.3),
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    minHeight: 8.h,
-                  ),
-                ),
-                SizedBox(height: 24.h),
-                // Flower Grid
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  itemCount: FlowerController.allFlowers.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 5.h,
-                    crossAxisSpacing: 5.w,
-                  ),
-                  itemBuilder: (context, index) {
-                    final flower = FlowerController.allFlowers[index];
-                    final isUnlocked = unlockedIds.contains(index.toString());
-                    final isLocked = !isUnlocked;
-
-                    return _FlowerWithTooltip(
-                      flower: flower,
-                      isLocked: isLocked,
-                      index: index,
-                      streak: streak,
-                      flowerController: flowerController,
-                    );
-                  },
-                ),
-                SizedBox(height: 24.h),
-                // Next Bloom Section - Redesigned
-                if (nextMilestone != null)
-                  _buildNextBloomSection(
-                    context: context,
-                    nextMilestone: nextMilestone,
-                    nextUnlockType: nextUnlockType,
-                    daysLeft: daysLeft,
-                    streak: streak,
-                  ),
-                SizedBox(height: 20.h),
-              ],
-            ),
-          ),
+              ),
           // Prominent cross button on top
           Positioned(
             top: 16.h,
@@ -165,39 +173,33 @@ class MyFlowersScreen extends StatelessWidget {
         ],
       ),
     );
+      },
+    );
   }
 
   Widget _buildNextBloomSection({
     required BuildContext context,
-    required int nextMilestone,
-    required String? nextUnlockType,
-    required int daysLeft,
-    required int streak,
+    required int nextThreshold,
+    required int gratitudesLeft,
+    required int totalGratitudes,
   }) {
-    final isSpecial = nextUnlockType == 'special';
-    final progress = (streak / nextMilestone).clamp(0.0, 1.0);
+    final progress = (totalGratitudes / nextThreshold).clamp(0.0, 1.0);
 
     return Container(
       padding: EdgeInsets.all(24.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isSpecial
-              ? [
-                  AppTheme.accentPurple.withOpacity(0.8),
-                  AppTheme.accentPink.withOpacity(0.8),
-                ]
-              : [
-                  AppTheme.primaryGreen.withOpacity(0.8),
-                  AppTheme.primaryGreenLight.withOpacity(0.8),
-                ],
+          colors: [
+            AppTheme.primaryGreen.withOpacity(0.8),
+            AppTheme.primaryGreenLight.withOpacity(0.8),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(28.r),
         boxShadow: [
           BoxShadow(
-            color: (isSpecial ? AppTheme.accentPurple : AppTheme.primaryGreen)
-                .withOpacity(0.4),
+            color: AppTheme.primaryGreen.withOpacity(0.4),
             blurRadius: 16.r,
             spreadRadius: 2.r,
             offset: Offset(0, 6.h),
@@ -210,13 +212,11 @@ class MyFlowersScreen extends StatelessWidget {
           // Header with emoji
           Row(
             children: [
-              Text(isSpecial ? '🌟' : '🌸', style: TextStyle(fontSize: 32.sp)),
+              Text('🌸', style: TextStyle(fontSize: 32.sp)),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
-                  isSpecial
-                      ? 'Special Flower Coming!'
-                      : 'Next Flower Blooming Soon!',
+                  'Next Flower Blooming Soon!',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -228,9 +228,7 @@ class MyFlowersScreen extends StatelessWidget {
           SizedBox(height: 16.h),
           // Description
           Text(
-            isSpecial
-                ? 'Reach a $nextMilestone-day streak to unlock a rare special flower!'
-                : 'Keep sharing gratitude for $daysLeft more day${daysLeft == 1 ? '' : 's'} to unlock a new beautiful flower!',
+            'Keep sharing gratitude! You need $gratitudesLeft more gratitude${gratitudesLeft == 1 ? '' : 's'} to unlock a new beautiful flower!',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Colors.white,
               fontSize: 18.sp,
@@ -260,7 +258,7 @@ class MyFlowersScreen extends StatelessWidget {
                               ),
                         ),
                         Text(
-                          '$streak / $nextMilestone days',
+                          '$totalGratitudes / $nextThreshold gratitudes',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: Colors.white,
@@ -295,14 +293,14 @@ class _FlowerWithTooltip extends StatefulWidget {
   final flower;
   final bool isLocked;
   final int index;
-  final int streak;
+  final int totalGratitudes;
   final FlowerController flowerController;
 
   const _FlowerWithTooltip({
     required this.flower,
     required this.isLocked,
     required this.index,
-    required this.streak,
+    required this.totalGratitudes,
     required this.flowerController,
   });
 
@@ -319,38 +317,18 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
 
   String _getTooltipMessage() {
     if (widget.isLocked) {
-      // Check if it's a special flower
-      final specialMapping = widget.flowerController.specialMapping;
-      final specialStreak = specialMapping.entries
-          .firstWhere(
-            (entry) => entry.value == widget.index,
-            orElse: () => MapEntry(0, -1),
-          )
-          .key;
-
-      if (specialStreak > 0) {
-        final daysLeft = (specialStreak - widget.streak).clamp(0, 999);
-        if (daysLeft > 0) {
-          return 'Share gratitude for $daysLeft more day${daysLeft == 1 ? '' : 's'} to unlock! \n\nYou\'ll get a real flower!';
+      // Find the unlock threshold for this flower index
+      if (widget.index < widget.flowerController.gratitudeUnlockThresholds.length) {
+        final unlockThreshold = widget.flowerController.gratitudeUnlockThresholds[widget.index];
+        final gratitudesLeft = (unlockThreshold - widget.totalGratitudes).clamp(0, 999);
+        
+        if (gratitudesLeft > 0) {
+          return 'Share $gratitudesLeft more gratitude${gratitudesLeft == 1 ? '' : 's'} to unlock this beautiful flower! 🌸';
         } else {
-          return 'Keep sharing gratitude every day! 🌟\n\nYou\'ll get a real flower!';
+          return 'Keep sharing gratitude! You\'re almost there! 🌟';
         }
       } else {
-        // Regular random unlock
-        final nextRandomUnlock = widget.flowerController.unlockPlan.keys
-            .where(
-              (streakDay) =>
-                  streakDay > widget.streak &&
-                  widget.flowerController.unlockPlan[streakDay] == 'random',
-            )
-            .fold<int?>(null, (prev, e) => prev == null || e < prev ? e : prev);
-
-        if (nextRandomUnlock != null) {
-          final daysLeft = (nextRandomUnlock - widget.streak).clamp(0, 999);
-          return 'Share gratitude for $daysLeft more day${daysLeft == 1 ? '' : 's'}! \n\nYou might get this flower!';
-        } else {
-          return 'Keep sharing gratitude! \n\nYou might unlock this soon!';
-        }
+        return 'Keep sharing gratitude! You might unlock this soon! 🌸';
       }
     } else {
       // Unlocked flower - simple message with details

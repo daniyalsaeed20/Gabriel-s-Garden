@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -30,32 +31,55 @@ class AuthController extends GetxController {
 
     // 🔥 Listen to Firebase Auth changes
     FirebaseAuth.instance.authStateChanges().listen((User? user) async {
-      final hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-      // 🌀 Show onboarding first if user hasn’t seen it
-      if (!hasSeenOnboarding) {
-        Get.offAll(() => const OnboardingPage());
-        return;
-      }
-      if (user == null) {
-        Get.offAll(() => LoginScreen());
-        return;
-      }
-      await _getUserData();
-      if (userModel == null) {
-        await _addUserData();
-      }
-      isLoading = false;
-      update();
-      // Check email verification
-      await AuthServices.reloadUser();
-      if (!AuthServices.isEmailVerified()) {
-        Get.offAll(() => EmailVerificationScreen());
-        return;
-      }
-      if (userModel != null) {
-        Get.offAll(() => const HomeScreen());
-      } else {
-        signOut();
+      try {
+        final hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+        // 🌀 Show onboarding first if user hasn't seen it
+        if (!hasSeenOnboarding) {
+          Get.offAll(() => const OnboardingPage());
+          return;
+        }
+        if (user == null) {
+          // User logged out - navigate immediately to prevent grey screen
+          // Close any open dialogs first (safely, with limit)
+          int attempts = 0;
+          while ((Get.isDialogOpen == true || Get.isBottomSheetOpen == true) && attempts < 5) {
+            Get.back();
+            attempts++;
+          }
+          // Navigate synchronously to prevent grey screen gap
+          Get.offAll(() => LoginScreen());
+          return;
+        }
+        await _getUserData();
+        if (userModel == null) {
+          await _addUserData();
+        }
+        isLoading = false;
+        update();
+        // Check email verification
+        await AuthServices.reloadUser();
+        if (!AuthServices.isEmailVerified()) {
+          Get.offAll(() => EmailVerificationScreen());
+          return;
+        }
+        if (userModel != null) {
+          Get.offAll(() => const HomeScreen());
+        } else {
+          signOut();
+        }
+      } catch (e) {
+        // If any error occurs during auth flow, ensure we navigate to login
+        debugPrint('Error in auth flow: $e');
+        if (user == null) {
+          // Close any open dialogs first (safely, with limit)
+          int attempts = 0;
+          while ((Get.isDialogOpen == true || Get.isBottomSheetOpen == true) && attempts < 5) {
+            Get.back();
+            attempts++;
+          }
+          // Navigate to login screen immediately
+          Get.offAll(() => LoginScreen());
+        }
       }
     });
   }
@@ -120,11 +144,35 @@ class AuthController extends GetxController {
 
   Future<void> signOut() async {
     try {
-      await AuthServices.signOut();
+      isLoading = true;
+      update();
+      
+      // Clear shared garden invite link data
+      await SharedGardenController.clearProcessedInitialLink();
+      
+      // Clear user model before signing out to prevent navigation issues
       userModel = null;
       update();
+      
+      // Sign out from Firebase (this will trigger authStateChanges listener)
+      await AuthServices.signOut();
+      
+      // The authStateChanges listener will handle navigation to LoginScreen
+      // No need to navigate here to avoid double navigation conflicts
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      debugPrint('Error during sign out: $e');
+      // If sign out fails, still try to navigate to login to prevent grey screen
+      // Close any open dialogs/bottom sheets first (safely, with limit)
+      int attempts = 0;
+      while ((Get.isDialogOpen == true || Get.isBottomSheetOpen == true) && attempts < 5) {
+        Get.back();
+        attempts++;
+      }
+      // Navigate immediately
+      Get.offAll(() => LoginScreen());
+      if (kDebugMode) {
+        Get.snackbar('Error', e.toString());
+      }
     } finally {
       isLoading = false;
       update();
@@ -166,6 +214,11 @@ class AuthController extends GetxController {
         DbServices.updateGardenInviteCode(
           gardenId: gardenRef.id,
           inviteCode: SharedGardenController.generateInviteCode(gardenRef.id),
+        ),
+        // Unlock the first flower (Rose, index 0) for new users
+        DbServices.updateUserUnlockedFlowers(
+          userId: user.uid,
+          newFlowerId: '0',
         ),
       ]);
 

@@ -34,7 +34,7 @@ class FriendGardenCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           UserAvatar(
-            avatarPath: avatarsList[owner.avatarIndex ?? 0],
+            avatarPath: avatarsList[(owner.avatarIndex ?? 0).clamp(0, avatarsList.length - 1)],
             radius: 30.r,
           ),
           Text(

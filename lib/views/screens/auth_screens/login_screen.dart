@@ -53,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.backgroundGreen,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -98,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen>
                         SizedBox(height: 40.h),
                         // Welcome title
                         Text(
-                          'Welcome Back!',
+                          'Ready to grow your garden? 🌿',
                           style: Theme.of(context).textTheme.headlineLarge
                               ?.copyWith(
                                 color: Colors.white,
@@ -109,6 +110,26 @@ class _LoginScreenState extends State<LoginScreen>
                                   Shadow(
                                     color: Colors.black.withOpacity(0.5),
                                     blurRadius: 8.r,
+                                    offset: Offset(0, 2.h),
+                                  ),
+                                ],
+                              ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 12.h),
+                        // Friendly subtitle
+                        Text(
+                          'Your garden missed you! 🌸',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: Colors.white.withOpacity(0.95),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18.sp,
+                                letterSpacing: 0.3,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withOpacity(0.4),
+                                    blurRadius: 6.r,
                                     offset: Offset(0, 2.h),
                                   ),
                                 ],

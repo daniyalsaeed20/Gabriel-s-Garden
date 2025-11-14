@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gratitude_garden/controllers/auth_controller.dart';
+import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/garden_model.dart';
@@ -118,6 +120,20 @@ class GratitudeController extends GetxController {
         if (!hasTodayStreak)
           DbServices.addStreak(StreakModel(userId: entry.userId)),
       ]);
+
+      // Get user's own garden to check totalEntries for flower unlock
+      final authController = Get.find<AuthController>();
+      final userGardenId = authController.userModel?.myGardenId;
+      if (userGardenId != null) {
+        final userGarden = await DbServices.getGarden(gardenId: userGardenId);
+        final totalEntries = userGarden?.totalEntries ?? 0;
+        
+        // Check for flower unlock based on gratitude count in user's own garden
+        if (totalEntries > 0) {
+          final flowerController = Get.find<FlowerController>();
+          await flowerController.checkAndUnlockFlower(totalEntries);
+        }
+      }
 
       gratitudeEntryTextController.clear();
       getNewQuestionAfterAnswer(); // Shuffle to new question after answering

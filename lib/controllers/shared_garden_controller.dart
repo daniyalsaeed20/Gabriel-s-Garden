@@ -55,6 +55,12 @@ class SharedGardenController extends GetxController {
         garden.participantsList?.contains(userId) ?? false;
 
     if (!alreadyJoined) {
+      // Check if garden is full before attempting to join
+      final currentParticipants = garden.participantsList?.length ?? 0;
+      if (currentParticipants >= 10) {
+        throw Exception('This garden is full! Only 10 people can join a garden. 🌸');
+      }
+      
       await DbServices.joinGarden(gardenId: garden.id ?? '', userId: userId);
     } else {
       if (kDebugMode) {

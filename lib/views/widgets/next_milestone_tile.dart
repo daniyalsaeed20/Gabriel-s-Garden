@@ -30,7 +30,7 @@ class NextMilestoneListTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
       ),
       child: Stack(
-        alignment: AlignmentGeometry.centerRight,
+        alignment: Alignment.centerRight,
         children: [
           Column(
             children: [
@@ -46,8 +46,8 @@ class NextMilestoneListTile extends StatelessWidget {
               SizedBox(height: 6.h),
               Text(
                 nextUnlockType == 'special'
-                    ? "Reach a $nextMilestone-day streak to unlock a rare bloom!"
-                    : "Keep your streak going for $daysLeft more days to unlock a new flower!",
+                    ? "Reach $nextMilestone gratitudes to unlock a rare bloom!"
+                    : "Keep sharing gratitude! You need $daysLeft more gratitude${daysLeft == 1 ? '' : 's'} to unlock a new flower!",
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onBackground.withOpacity(0.7),

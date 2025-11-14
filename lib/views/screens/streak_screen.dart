@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
-import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/nav_controller.dart';
 import 'package:gratitude_garden/views/widgets/custom_app_bar.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
@@ -43,10 +42,7 @@ class _StreakPageState extends State<StreakPage> {
       streakCount = a;
       weekStreak = [...b];
     });
-    if (!widget.fromProfile) {
-      final flowerController = Get.put(FlowerController());
-      flowerController.checkAndUnlockFlower(streakCount);
-    }
+    // Flower unlock is now checked after gratitude submission, not here
   }
 
   Widget buildWeekBar() {

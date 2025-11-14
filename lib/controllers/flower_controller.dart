@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/models/flower_model.dart';
@@ -8,76 +6,121 @@ import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/views/screens/flower_unlocked_page.dart';
 
 class FlowerController extends GetxController {
+  // Map old flower names to new flower names (for backward compatibility)
+  static final Map<String, String> _oldToNewNameMap = {
+    'Hibiscus': 'Rose',
+    'Coreopsis': 'Tulip',
+    'Spiderwort': 'Sunflower',
+    'Apple Blossom White': 'Daisy',
+    'Tiger Lily': 'Lily',
+    'Dahlia (Magenta-Purple)': 'Daffodil',
+    'Gerbera Daisy': 'Iris',
+    'Dahlia': 'Petunia',
+    'Zinnia': 'Buttercup',
+    'Cherry Blossom': 'Cluster of Forget me nots',
+  };
+
+  /// Get flower by name, handling both old and new flower names
+  static FlowerModel? getFlowerByName(String? flowerName) {
+    if (flowerName == null) return null;
+
+    // Try to find by current name first
+    try {
+      return allFlowers.firstWhere((flower) => flower.name == flowerName);
+    } catch (e) {
+      // If not found, try mapping old name to new name
+      final mappedName = _oldToNewNameMap[flowerName];
+      if (mappedName != null) {
+        try {
+          return allFlowers.firstWhere((flower) => flower.name == mappedName);
+        } catch (e2) {
+          return null;
+        }
+      }
+      return null;
+    }
+  }
+
   static final List<FlowerModel> allFlowers = [
     FlowerModel(
-      name: 'Hibiscus',
+      name: 'Rose',
       description:
-          'The hibiscus has big, beautiful petals that bloom for just one day! But don\'t worry — new ones appear every morning. It teaches us that every day brings something fresh and lovely.',
+          'Roses are classic and beautiful with a lovely smell! They come in many colors and have soft, delicate petals. Roses remind us that true beauty comes from being kind and gentle.',
       imageUrl: AppImages.unlockedFlower1,
-      lockedImageUrl: AppImages.lockedFlowerRed,
+      lockedImageUrl:
+          AppImages.unlockedFlower1, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Coreopsis',
+      name: 'Tulip',
       description:
-          'This bright yellow flower loves sunshine and never gives up, even in dry places. Butterflies adore it! It reminds us to smile and stay happy, no matter what.',
+          'Tulips have bright colors and stand tall and proud! They bloom in spring and come in almost every color you can imagine. Tulips teach us to stand tall and be proud of who we are!',
       imageUrl: AppImages.unlockedFlower2,
-      lockedImageUrl: AppImages.lockedFlowerYellow,
+      lockedImageUrl:
+          AppImages.unlockedFlower2, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Spiderwort',
+      name: 'Sunflower',
       description:
-          'Spiderwort opens its pretty blue flowers in the morning and closes them by afternoon. Bees and butterflies visit it all day! It shows us that each moment is special.',
+          'Sunflowers are huge flowers that always face the sun! They grow so tall and bright, bringing joy wherever they bloom. Sunflowers remind us to always look for the bright side!',
       imageUrl: AppImages.unlockedFlower3,
-      lockedImageUrl: AppImages.lockedFlowerBlue,
+      lockedImageUrl:
+          AppImages.unlockedFlower3, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Apple Blossom White',
+      name: 'Daisy',
       description:
-          'Apple blossoms smell sweet and soft, and they appear when spring begins. They stand for hope and new beginnings — just like when we start something new and exciting!',
+          'Daisies are simple and happy with white petals and a sunny center! They grow everywhere and make everyone smile. Daisies show us that simple things can bring the most joy!',
       imageUrl: AppImages.unlockedFlower4,
-      lockedImageUrl: AppImages.lockedFlowerWhite,
+      lockedImageUrl:
+          AppImages.unlockedFlower4, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Tiger Lily',
+      name: 'Lily',
       description:
-          'The tiger lily is bright orange with cute spots, just like a tiger! It\'s a strong flower that stands tall and proud, reminding us to be brave and kind.',
+          'Lilies are elegant and graceful with big, beautiful petals! They smell amazing and come in many colors. Lilies remind us that being graceful and kind makes us truly beautiful!',
       imageUrl: AppImages.unlockedFlower5,
-      lockedImageUrl: AppImages.lockedFlowerRed,
+      lockedImageUrl:
+          AppImages.unlockedFlower5, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Dahlia (Magenta-Purple)',
+      name: 'Daffodil',
       description:
-          'Dahlias have many colorful petals that make them look like fireworks! They remind us that we all have our own special sparkle and can make the world brighter.',
+          'Daffodils are bright yellow and are the first flowers of spring! They pop up when winter ends, bringing hope and happiness. Daffodils teach us that new beginnings are always exciting!',
       imageUrl: AppImages.unlockedFlower6,
-      lockedImageUrl: AppImages.lockedFlowerPurple,
+      lockedImageUrl:
+          AppImages.unlockedFlower6, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Gerbera Daisy',
+      name: 'Iris',
       description:
-          'These happy flowers come in many bright colors and make everyone smile. Gerbera daisies show us how beautiful it is to share joy with others!',
+          'Irises have unique sword-like leaves and come in amazing colors! They stand tall and proud, showing off their beautiful petals. Irises remind us that being unique is something special!',
       imageUrl: AppImages.unlockedFlower7,
-      lockedImageUrl: AppImages.lockedFlowerLightPink,
+      lockedImageUrl:
+          AppImages.unlockedFlower7, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Dahlia',
+      name: 'Petunia',
       description:
-          'This dahlia is known for its big, soft petals and amazing colors. It teaches us that being kind and gentle makes us truly beautiful inside and out.',
+          'Petunias are cheerful flowers that bloom all summer long! They come in bright colors and love the sunshine. Petunias show us that staying cheerful makes every day brighter!',
       imageUrl: AppImages.unlockedFlower8,
-      lockedImageUrl: AppImages.lockedFlowerLightPurple,
+      lockedImageUrl:
+          AppImages.unlockedFlower8, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Zinnia',
+      name: 'Buttercup',
       description:
-          'Zinnias bloom all summer and love to be around friends — just like us! They remind us how wonderful it feels to have lasting friendships.',
+          'Buttercups are small, shiny yellow flowers that sparkle in the sun! They grow in fields and meadows, bringing brightness everywhere. Buttercups remind us that even small things can shine!',
       imageUrl: AppImages.unlockedFlower9,
-      lockedImageUrl: AppImages.lockedFlowerLightYellow,
+      lockedImageUrl:
+          AppImages.unlockedFlower9, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Cherry Blossom',
+      name: 'Cluster of Forget me nots',
       description:
-          'Cherry blossoms cover trees with soft pink petals every spring. They only stay for a short time, teaching us to enjoy beautiful moments while they last.',
+          'Forget-me-nots are tiny blue flowers that grow in beautiful clusters! Their name reminds us to remember the people we love. These little flowers show us that even small gestures can mean a lot!',
       imageUrl: AppImages.unlockedFlower10,
-      lockedImageUrl: AppImages.lockedFlowerPink,
+      lockedImageUrl:
+          AppImages.unlockedFlower10, // Use same image, UI will apply grayscale
     ),
   ];
 
@@ -88,73 +131,52 @@ class FlowerController extends GetxController {
     update();
   }
 
-  // Hybrid unlock plan
-  final Map<int, String> unlockPlan = {
-    2: 'random',
-    3: 'random',
-    5: 'special',
-    6: 'random',
-    10: 'random',
-    14: 'special',
-    20: 'random',
-    30: 'special',
-  };
+  // Gratitude unlock thresholds: [1, 2, 3, 6, 9, 12, 15, 18, 21, 24]
+  // Each number represents the total gratitudes required to unlock the next flower
+  final List<int> gratitudeUnlockThresholds = [
+    1,
+    2,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+  ];
 
-  final specialMapping = {
-    6: 4, // Tiger Lily
-    14: 9, // Cherry Blossom
-    30: 5, // Dahlia (Magenta-Purple)
-  };
-
-  /// Called when streak updates
-  Future<void> checkAndUnlockFlower(int streakCount) async {
+  /// Called when gratitude count updates
+  /// totalGratitudes: Total number of gratitude entries in the garden
+  /// Unlocks flowers in sequence: Rose(0), Tulip(1), Sunflower(2), Daisy(3), Lily(4),
+  /// Daffodil(5), Iris(6), Petunia(7), Buttercup(8), Cluster of Forget me nots(9)
+  Future<void> checkAndUnlockFlower(int totalGratitudes) async {
     final uid = Get.find<AuthController>().userModel?.uid;
     if (uid == null) return;
 
     final user = Get.find<AuthController>().userModel;
     final unlockedIds = user?.unlockedFlowers ?? [];
 
-    int? newFlowerIndex;
-
-    // Check if garden has exactly one gratitude entry
-    final gardenId = user?.myGardenId;
-    if (gardenId != null) {
-      final garden = await DbServices.getGarden(gardenId: gardenId);
-      if (garden != null && garden.totalEntries == 1) {
-        // 🌸 Unlock a random flower when garden has only one entry
-        // final availableIndexes = List.generate(allFlowers.length, (i) => i)
-        //   ..removeWhere((i) => unlockedIds.contains(i.toString()));
-
-        // if (availableIndexes.isNotEmpty) {
-        newFlowerIndex = Random().nextInt(allFlowers.length - 1);
-        // }
-      }
+    // Check if totalGratitudes matches any unlock threshold
+    if (!gratitudeUnlockThresholds.contains(totalGratitudes)) {
+      return; // No unlock at this gratitude count
     }
 
-    // If no unlock from entry count, check streak-based unlock
-    if (newFlowerIndex == null) {
-      // Not a streak that triggers unlock
-      if (!unlockPlan.containsKey(streakCount)) return;
+    // Determine which flower index to unlock based on threshold
+    // Thresholds: [1, 2, 3, 6, 9, 12, 15, 18, 21, 24]
+    // Maps to flowers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    final thresholdIndex = gratitudeUnlockThresholds.indexOf(totalGratitudes);
 
-      final unlockType = unlockPlan[streakCount];
+    // thresholdIndex corresponds to the flower index (0-9)
+    if (thresholdIndex < 0 || thresholdIndex >= allFlowers.length) {
+      return; // Invalid index
+    }
 
-      if (unlockType == 'random') {
-        // 🌸 Random flower (from unowned ones)
-        final availableIndexes = List.generate(allFlowers.length, (i) => i)
-          ..removeWhere((i) => unlockedIds.contains(i.toString()));
+    final newFlowerIndex = thresholdIndex;
 
-        if (availableIndexes.isEmpty) return;
-
-        newFlowerIndex =
-            availableIndexes[Random().nextInt(availableIndexes.length)];
-      } else {
-        // 🌹 Special flower — fixed index (e.g., index based on streak)
-        // You can map specific streaks to specific flowers
-
-        newFlowerIndex = specialMapping[streakCount];
-        if (newFlowerIndex == null) return;
-        if (unlockedIds.contains(newFlowerIndex.toString())) return;
-      }
+    // Check if already unlocked - if so, don't unlock again
+    if (unlockedIds.contains(newFlowerIndex.toString())) {
+      return; // Already unlocked
     }
 
     // 🌼 Unlock and save
@@ -164,9 +186,13 @@ class FlowerController extends GetxController {
       newFlowerId: newFlowerIndex.toString(),
     );
 
+    // Update the user model in AuthController to reflect the new unlock
+    user?.unlockedFlowers = unlockedIds;
+    Get.find<AuthController>().update();
+
     final newFlower = allFlowers[newFlowerIndex];
 
     // 🎉 Show animation page
-    Get.off(() => UnlockFlowerPage(flower: newFlower));
+    Get.to(() => UnlockFlowerPage(flower: newFlower));
   }
 }

@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
@@ -90,10 +92,10 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           child: UserAvatar(
                             avatarPath:
-                                avatarsList[authController
+                                avatarsList[(authController
                                         .userModel
                                         ?.avatarIndex ??
-                                    0],
+                                    0).clamp(0, avatarsList.length - 1)],
                             radius: 50.r,
                           ),
                         ),
@@ -178,19 +180,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 40.h),
-                  Text(
-                    'Want to leave your garden? You can come back anytime!',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      letterSpacing: 0.3,
-                      height: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 12.h),
-                  // Logout Button
+                  // Leave Garden Button (exits app)
                   CustomButton(
                     buttonText: 'Leave Garden',
                     buttonColor: AppTheme.primaryGreen,
@@ -229,7 +219,7 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                                 SizedBox(height: 12.h),
                                 Text(
-                                  'You can come back anytime! 🌸',
+                                  'This will close the app. You can come back anytime! 🌸',
                                   style: Theme.of(context).textTheme.bodyLarge
                                       ?.copyWith(
                                         fontSize: 18.sp,
@@ -254,6 +244,95 @@ class ProfileScreen extends StatelessWidget {
                                         buttonText: 'Leave',
                                         buttonColor: AppTheme.accentPink,
                                         isDense: true,
+                                        onTap: () {
+                                          Get.back();
+                                          // Exit the app
+                                          if (Platform.isAndroid) {
+                                            SystemNavigator.pop();
+                                          } else if (Platform.isIOS) {
+                                            exit(0);
+                                          } else {
+                                            SystemNavigator.pop();
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 16.h),
+                  // Sign Out Button (logs out user)
+                  CustomButton(
+                    buttonText: 'Sign Out',
+                    buttonColor: AppTheme.accentPink,
+                    onTap: () {
+                      Get.dialog(
+                        Dialog(
+                          backgroundColor: Colors.transparent,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppTheme.surfaceWhite,
+                              borderRadius: BorderRadius.circular(24.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 20.r,
+                                  spreadRadius: 4.r,
+                                ),
+                              ],
+                            ),
+                            padding: EdgeInsets.all(24.r),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('🚪', style: TextStyle(fontSize: 48.sp)),
+                                SizedBox(height: 16.h),
+                                Text(
+                                  'Sign Out?',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 24.sp,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 12.h),
+                                Text(
+                                  'You will need to sign in again to access your garden.',
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        fontSize: 18.sp,
+                                        color: AppTheme.textMedium,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 24.h),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CustomButton(
+                                        buttonText: 'Cancel',
+                                        buttonColor: AppTheme.primaryGreen,
+                                        onTap: () => Get.back(),
+                                        isDense: true,
+                                        isExpanded: false,
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: CustomButton(
+                                        buttonText: 'Sign Out',
+                                        buttonColor: AppTheme.accentPink,
+                                        isDense: true,
+                                        isExpanded: false,
                                         onTap: () {
                                           Get.back();
                                           Get.find<AuthController>().signOut();
