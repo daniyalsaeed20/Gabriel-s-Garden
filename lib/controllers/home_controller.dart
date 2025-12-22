@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:gratitude_garden/models/user_model.dart';
 
 class HomeController extends GetxController {
   bool _showGratitudeForm = false;
@@ -16,8 +17,7 @@ class HomeController extends GetxController {
   int? _newStreakCount;
   int? _newUnlockedFlowerIndex;
   bool _showGardenJoinedView = false;
-  String? _joinedGardenOwnerName;
-  int? _joinedGardenOwnerAvatarIndex;
+  UserModel? _joinedGardenOwner;
 
   bool get showGratitudeForm => _showGratitudeForm;
   bool get isGardenViewMode => _isGardenViewMode;
@@ -35,8 +35,8 @@ class HomeController extends GetxController {
   int? get newStreakCount => _newStreakCount;
   int? get newUnlockedFlowerIndex => _newUnlockedFlowerIndex;
   bool get isGardenJoinedViewShown => _showGardenJoinedView;
-  String? get joinedGardenOwnerName => _joinedGardenOwnerName;
-  int? get joinedGardenOwnerAvatarIndex => _joinedGardenOwnerAvatarIndex;
+  String? get joinedGardenOwnerName => _joinedGardenOwner?.displayName;
+  UserModel? get joinedGardenOwner => _joinedGardenOwner;
 
   void toggleGratitudeForm() {
     _showGratitudeForm = !_showGratitudeForm;
@@ -122,17 +122,15 @@ class HomeController extends GetxController {
     update(); 
   }
 
-  void showGardenJoinedView({String? ownerName, int? ownerAvatarIndex}) {
+  void showGardenJoinedView({String? ownerName, int? ownerAvatarIndex, UserModel? owner}) {
     _showGardenJoinedView = true;
-    _joinedGardenOwnerName = ownerName;
-    _joinedGardenOwnerAvatarIndex = ownerAvatarIndex;
+    _joinedGardenOwner = owner ?? (ownerName != null ? UserModel(displayName: ownerName, avatarIndex: ownerAvatarIndex) : null);
     update();
   }
 
   void closeGardenJoinedView() {
     _showGardenJoinedView = false;
-    _joinedGardenOwnerName = null;
-    _joinedGardenOwnerAvatarIndex = null;
+    _joinedGardenOwner = null;
     toggleShowSharedGarden();
     update();
   }

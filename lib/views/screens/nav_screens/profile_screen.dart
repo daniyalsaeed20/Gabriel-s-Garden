@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/home_controller.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
-import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
@@ -91,12 +90,8 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                           child: UserAvatar(
-                            avatarPath:
-                                avatarsList[(authController
-                                        .userModel
-                                        ?.avatarIndex ??
-                                    0).clamp(0, avatarsList.length - 1)],
-                            radius: 50.r,
+                            userModel: authController.userModel,
+                            radius: 70.r,
                           ),
                         ),
                         SizedBox(height: 20.h),
@@ -118,64 +113,6 @@ class ProfileScreen extends StatelessWidget {
                           onTap: () => homeController.toggleShowEditAvatar(),
                           // isDense: true,
                         ),
-                        // SizedBox(height: 30.h),
-
-                        // GestureDetector(
-                        //   onTap: () =>
-                        //       Get.to(() => StreakPage(fromProfile: true)),
-                        //   child: Container(
-                        //     decoration: BoxDecoration(
-                        //       gradient: LinearGradient(
-                        //         colors: [
-                        //           AppTheme.secondaryYellow,
-                        //           AppTheme.secondaryOrange,
-                        //         ],
-                        //       ),
-                        //       borderRadius: BorderRadius.circular(20.r),
-                        //       boxShadow: [
-                        //         BoxShadow(
-                        //           color: AppTheme.secondaryYellow.withOpacity(
-                        //             0.4,
-                        //           ),
-                        //           blurRadius: 12.r,
-                        //           spreadRadius: 2.r,
-                        //         ),
-                        //       ],
-                        //     ),
-                        //     padding: EdgeInsets.symmetric(
-                        //       horizontal: 24.w,
-                        //       vertical: 12.h,
-                        //     ),
-                        //     child: FutureBuilder(
-                        //       future: getStreakData(
-                        //         authController.userModel?.uid ?? '',
-                        //       ),
-                        //       builder: (context, asyncSnapshot) {
-                        //         final streak = asyncSnapshot.data?.$1 ?? 0;
-                        //         return Row(
-                        //           mainAxisSize: MainAxisSize.min,
-                        //           children: [
-                        //             Text(
-                        //               '🔥',
-                        //               style: TextStyle(fontSize: 24.sp),
-                        //             ),
-                        //             SizedBox(width: 8.w),
-                        //             Text(
-                        //               '$streak Day Streak!',
-                        //               style: Theme.of(context)
-                        //                   .textTheme
-                        //                   .titleMedium
-                        //                   ?.copyWith(
-                        //                     color: Colors.white,
-                        //                     fontWeight: FontWeight.w700,
-                        //                   ),
-                        //             ),
-                        //           ],
-                        //         );
-                        //       },
-                        //     ),
-                        //   ),
-                        // ),
                       ],
                     ),
                   ),

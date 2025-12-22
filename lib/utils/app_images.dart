@@ -41,4 +41,25 @@ class AppImages {
   static const String avatar8 = 'assets/images/avatars/avatar_8.png';
   static const String avatar9 = 'assets/images/avatars/avatar_9.png';
   static const String avatar10 = 'assets/images/avatars/avatar_10.png';
+
+  // Modular avatar part paths
+  static String getSkinPath(int index) {
+    return 'assets/images/avatar_modular/skins/skin$index.png';
+  }
+
+  static String getEyesPath(int index) {
+    return 'assets/images/avatar_modular/eyes/eye$index.png';
+  }
+
+  static String getHairPath(int index) {
+    return 'assets/images/avatar_modular/hairs/hair$index.png';
+  }
+
+  static String getMouthPath(int index) {
+    return 'assets/images/avatar_modular/mouths/mouth$index.png';
+  }
+
+  static String getShirtPath(int index) {
+    return 'assets/images/avatar_modular/shirts/shirt$index.png';
+  }
 }

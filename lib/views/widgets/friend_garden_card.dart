@@ -4,7 +4,6 @@ import 'package:gratitude_garden/models/garden_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/utils/app_extentions.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
-import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 
 class FriendGardenCard extends StatelessWidget {
@@ -34,7 +33,7 @@ class FriendGardenCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           UserAvatar(
-            avatarPath: avatarsList[(owner.avatarIndex ?? 0).clamp(0, avatarsList.length - 1)],
+            userModel: owner,
             radius: 30.r,
           ),
           Text(

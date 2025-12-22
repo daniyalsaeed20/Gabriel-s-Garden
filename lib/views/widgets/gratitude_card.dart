@@ -7,7 +7,6 @@ import 'package:gratitude_garden/models/flower_model.dart';
 import 'package:gratitude_garden/models/gratitude_entry_model.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:gratitude_garden/utils/app_extentions.dart';
-import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/views/screens/gratitude_detail_screen.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 import 'package:gratitude_garden/views/widgets/animated_flower.dart';
@@ -68,7 +67,7 @@ class GratitudeCard extends StatelessWidget {
               Row(
                 children: [
                   UserAvatar(
-                    avatarPath: avatarsList[(userModel.avatarIndex ?? 0).clamp(0, avatarsList.length - 1)],
+                    userModel: userModel,
                     radius: 18,
                   ),
                   SizedBox(width: 10.w),

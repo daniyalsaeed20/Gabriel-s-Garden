@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:gratitude_garden/controllers/avatar_controller.dart';
 import 'package:gratitude_garden/controllers/auth_controller.dart';
 import 'package:gratitude_garden/controllers/flower_controller.dart';
 import 'package:gratitude_garden/controllers/garden_controller.dart';
@@ -24,13 +23,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:gratitude_garden/views/screens/my_flowers_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/profile_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/shared_garden_screen.dart';
+import 'package:gratitude_garden/views/screens/select_avatar_screen.dart';
 import 'package:gratitude_garden/views/screens/streak_screen.dart';
 import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/custom_text_form_field.dart';
 import 'package:gratitude_garden/views/widgets/flower_selector.dart';
 import 'package:gratitude_garden/views/widgets/garden_flower_widget.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
-import 'package:gratitude_garden/utils/helpers.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:intl/intl.dart';
 
@@ -124,10 +123,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 if (mounted) {
                   await Future.delayed(const Duration(milliseconds: 500));
                   if (mounted) {
-                    homeController.showGardenJoinedView(
-                      ownerName: owner?.displayName,
-                      ownerAvatarIndex: owner?.avatarIndex,
-                    );
+                    homeController.showGardenJoinedView(owner: owner);
                   }
                 }
               } catch (e) {
@@ -184,10 +180,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 if (mounted) {
                   await Future.delayed(const Duration(milliseconds: 500));
                   if (mounted) {
-                    homeController.showGardenJoinedView(
-                      ownerName: owner?.displayName,
-                      ownerAvatarIndex: owner?.avatarIndex,
-                    );
+                    homeController.showGardenJoinedView(owner: owner);
                   }
                 }
               } catch (e) {
@@ -587,7 +580,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       builder: (context, snapshot) {
                         final user = snapshot.data;
                         final displayName = user?.displayName ?? 'Someone';
-                        final avatarIndex = (user?.avatarIndex ?? 0).clamp(0, avatarsList.length - 1);
                         final timeText = entry.createdAt != null
                             ? _formatRelativeTime(entry.createdAt!.toDate())
                             : 'recently';
@@ -595,9 +587,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            if (!isCurrentUser) ...[
+                            if (!isCurrentUser && user != null) ...[
                               UserAvatar(
-                                avatarPath: avatarsList[avatarIndex],
+                                userModel: user,
                                 radius: 28.r,
                               ),
                               SizedBox(width: 16.w),
@@ -1889,138 +1881,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       return Container();
     }
 
-    final avatarController = Get.put(AvatarController(user));
+    // Navigate to the new modular avatar builder screen
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.to(() => AvatarSelectionScreen(user: user));
+      homeController.toggleShowEditAvatar(); // Close the overlay
+    });
 
-    return Container(
-      color: AppTheme.textDark.withOpacity(0.6),
-      height: double.infinity,
-      child: Container(
-        // color: AppTheme.accentPink,
-        height: double.infinity,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              // Content
-              SingleChildScrollView(
-                padding: EdgeInsets.all(20.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Spacer for close button
-                    SizedBox(height: 70.h),
-
-                    // Header section
-                    Text(
-                      'Choose Your Avatar',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    SizedBox(height: 32.h),
-                    // Avatar Grid
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: avatarController.avatarsList.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 16.h,
-                        crossAxisSpacing: 16.w,
-                      ),
-                      itemBuilder: (context, index) {
-                        final avatar = avatarController.avatarsList[index];
-                        return Obx(() {
-                          return GestureDetector(
-                            onTap: () => avatarController.selectAvatar(index),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20.r),
-                                border: Border.all(
-                                  color:
-                                      avatarController.selectedIndex.value ==
-                                          index
-                                      ? AppTheme.accentPink
-                                      : Colors.white.withOpacity(0.3),
-                                  width:
-                                      avatarController.selectedIndex.value ==
-                                          index
-                                      ? 4
-                                      : 2,
-                                ),
-                                boxShadow:
-                                    avatarController.selectedIndex.value ==
-                                        index
-                                    ? [
-                                        BoxShadow(
-                                          color: Colors.white.withOpacity(0.5),
-                                          blurRadius: 16.r,
-                                          spreadRadius: 4.r,
-                                        ),
-                                      ]
-                                    : [],
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16.r),
-                                child: Image.asset(avatar, fit: BoxFit.cover),
-                              ),
-                            ),
-                          );
-                        });
-                      },
-                    ),
-
-                    SizedBox(height: 32.h),
-                    // Save button
-                    Obx(() {
-                      return CustomButton(
-                        buttonText: 'Save',
-                        isLoading: avatarController.isSaving.value,
-                        buttonColor: AppTheme.accentPink,
-                        onTap: () async {
-                          await avatarController.saveAvatar();
-                        },
-                      );
-                    }),
-                    SizedBox(height: 20.h),
-                  ],
-                ),
-              ),
-              // Close button at top right
-              Positioned(
-                top: 20.h,
-                right: 20.w,
-                child: GestureDetector(
-                  onTap: () => homeController.toggleShowEditAvatar(),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceWhite,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 12.r,
-                          spreadRadius: 2.r,
-                        ),
-                      ],
-                    ),
-                    padding: EdgeInsets.all(12.r),
-                    child: Icon(
-                      Icons.close,
-                      color: AppTheme.accentPink,
-                      size: 28.r,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return Container();
   }
 
   Widget _buildStreakView() {
@@ -2263,14 +2130,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               height: 1.4,
                             ),
                           ),
-                          if (homeController.joinedGardenOwnerAvatarIndex !=
-                              null)
+                          if (homeController.joinedGardenOwner != null)
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 6.w),
                               child: UserAvatar(
-                                avatarPath:
-                                    avatarsList[(homeController
-                                        .joinedGardenOwnerAvatarIndex!).clamp(0, avatarsList.length - 1)],
+                                userModel: homeController.joinedGardenOwner,
                                 radius: 18.sp,
                               ),
                             ),

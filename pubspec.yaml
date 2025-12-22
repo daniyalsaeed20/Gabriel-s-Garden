@@ -80,6 +80,12 @@ flutter:
     - assets/app_icon.png
     - assets/images/
     - assets/images/avatars/
+    - assets/images/avatar_modular/
+    - assets/images/avatar_modular/eyes/
+    - assets/images/avatar_modular/hairs/
+    - assets/images/avatar_modular/mouths/
+    - assets/images/avatar_modular/shirts/
+    - assets/images/avatar_modular/skins/
     - assets/images/unlocked_flowers/
     - assets/images/onboarding/
     - assets/animations/
