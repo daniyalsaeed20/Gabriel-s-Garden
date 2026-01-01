@@ -76,23 +76,9 @@ class ProfileScreen extends StatelessWidget {
                     padding: EdgeInsets.all(24.r),
                     child: Column(
                       children: [
-                        Container(
-                          padding: EdgeInsets.all(8.r),
-                          decoration: BoxDecoration(
-                            color: AppTheme.surfaceWhite,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 12.r,
-                                spreadRadius: 2.r,
-                              ),
-                            ],
-                          ),
-                          child: UserAvatar(
-                            userModel: authController.userModel,
-                            radius: 70.r,
-                          ),
+                        UserAvatar(
+                          userModel: authController.userModel,
+                          radius: 70.r,
                         ),
                         SizedBox(height: 20.h),
                         Text(
@@ -109,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                         SizedBox(height: 20.h),
                         CustomButton(
                           buttonText: 'Change My Avatar',
-                          buttonColor: AppTheme.primaryGreen,
+                          buttonColor: AppTheme.accentPink,
                           onTap: () => homeController.toggleShowEditAvatar(),
                           // isDense: true,
                         ),
@@ -309,7 +295,7 @@ class ProfileScreen extends StatelessWidget {
                   padding: EdgeInsets.all(12.r),
                   child: Icon(
                     Icons.close,
-                    color: AppTheme.primaryGreen,
+                    color: AppTheme.accentPink,
                     size: 28.r,
                   ),
                 ),

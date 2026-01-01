@@ -7,8 +7,12 @@ class GratitudeEntryModel {
   String? userId;
   Timestamp? createdAt;
   String? attachedFlower;
-  double? positionX; // X coordinate for flower position in garden
-  double? positionY; // Y coordinate for flower position in garden
+  int? positionIndex; // Index into flowerPositions array (0-29)
+  // Legacy fields for backward compatibility
+  @Deprecated('Use positionIndex instead')
+  double? positionX;
+  @Deprecated('Use positionIndex instead')
+  double? positionY;
 
   GratitudeEntryModel({
     this.id,
@@ -17,6 +21,7 @@ class GratitudeEntryModel {
     this.userId,
     this.createdAt,
     this.attachedFlower,
+    this.positionIndex,
     this.positionX,
     this.positionY,
   });
@@ -28,8 +33,10 @@ class GratitudeEntryModel {
       'userId': userId,
       'createdAt': createdAt ?? Timestamp.now(),
       'attachedFlower': attachedFlower,
-      'positionX': positionX,
-      'positionY': positionY,
+      'positionIndex': positionIndex,
+      // Keep legacy fields for backward compatibility during migration
+      if (positionX != null) 'positionX': positionX,
+      if (positionY != null) 'positionY': positionY,
     };
   }
 
@@ -42,6 +49,10 @@ class GratitudeEntryModel {
       userId: docData['userId'],
       createdAt: docData['createdAt'] as Timestamp?,
       attachedFlower: docData['attachedFlower'],
+      positionIndex: docData['positionIndex'] != null
+          ? (docData['positionIndex'] as num).toInt()
+          : null,
+      // Keep legacy fields for migration
       positionX: docData['positionX']?.toDouble(),
       positionY: docData['positionY']?.toDouble(),
     );

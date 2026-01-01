@@ -5,13 +5,21 @@ import 'package:get/get.dart';
 import 'package:gratitude_garden/controllers/settings_controller.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/views/screens/splash_screen.dart';
+import 'package:device_preview/device_preview.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   // Initialize SettingsController to start background music if enabled
   Get.put(SettingsController(), permanent: true);
-  runApp(const MyApp());
+  runApp(
+    // DevicePreview(
+    //   enabled: true,
+    //   tools: const [...DevicePreview.defaultTools],
+    //   builder: (context) =>
+    const MyApp(),
+    // ),
+  );
 }
 
 class MyApp extends StatefulWidget {

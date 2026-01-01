@@ -10,7 +10,8 @@ import 'package:gratitude_garden/views/widgets/flower_avatar.dart';
 
 class MyFlowersScreen extends StatelessWidget {
   const MyFlowersScreen({super.key, required this.streak});
-  final int streak; // Keep for backward compatibility, but we'll use totalEntries instead
+  final int
+  streak; // Keep for backward compatibility, but we'll use totalEntries instead
   @override
   Widget build(BuildContext context) {
     final flowerController = Get.find<FlowerController>();
@@ -27,18 +28,20 @@ class MyFlowersScreen extends StatelessWidget {
     final userGardenId = user?.myGardenId;
     return FutureBuilder<int>(
       future: userGardenId != null
-          ? DbServices.getGarden(gardenId: userGardenId).then((garden) => garden?.totalEntries ?? 0)
+          ? DbServices.getGarden(
+              gardenId: userGardenId,
+            ).then((garden) => garden?.totalEntries ?? 0)
           : Future.value(0),
       builder: (context, snapshot) {
         final totalGratitudes = snapshot.data ?? 0;
-        
+
         // Find next unlock threshold
         final nextThreshold = flowerController.gratitudeUnlockThresholds
             .firstWhere(
               (threshold) => threshold > totalGratitudes,
               orElse: () => -1,
             );
-        
+
         final gratitudesLeft = nextThreshold > 0
             ? (nextThreshold - totalGratitudes).clamp(0, 999)
             : 0;
@@ -114,7 +117,9 @@ class MyFlowersScreen extends StatelessWidget {
                       ),
                       itemBuilder: (context, index) {
                         final flower = FlowerController.allFlowers[index];
-                        final isUnlocked = unlockedIds.contains(index.toString());
+                        final isUnlocked = unlockedIds.contains(
+                          index.toString(),
+                        );
                         final isLocked = !isUnlocked;
 
                         return _FlowerWithTooltip(
@@ -139,40 +144,43 @@ class MyFlowersScreen extends StatelessWidget {
                   ],
                 ),
               ),
-          // Prominent cross button on top
-          Positioned(
-            top: 16.h,
-            right: 20.w,
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceWhite,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 12.r,
-                    spreadRadius: 2.r,
+              // Prominent cross button on top
+              Positioned(
+                top: 16.h,
+                right: 20.w,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceWhite,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.3),
+                        blurRadius: 12.r,
+                        spreadRadius: 2.r,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: IconButton(
-                icon: Icon(
-                  Icons.close,
-                  size: 32.r,
-                  color: AppTheme.accentPurple,
+                  child: IconButton(
+                    icon: Icon(
+                      Icons.close,
+                      size: 32.r,
+                      color: AppTheme.accentPurple,
+                    ),
+                    onPressed: () {
+                      final homeController = Get.find<HomeController>();
+                      homeController.toggleShowMyFlowers();
+                    },
+                    padding: EdgeInsets.all(12.r),
+                    constraints: BoxConstraints(
+                      minWidth: 56.w,
+                      minHeight: 56.h,
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  final homeController = Get.find<HomeController>();
-                  homeController.toggleShowMyFlowers();
-                },
-                padding: EdgeInsets.all(12.r),
-                constraints: BoxConstraints(minWidth: 56.w, minHeight: 56.h),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
       },
     );
   }
@@ -190,7 +198,7 @@ class MyFlowersScreen extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppTheme.primaryGreen.withOpacity(0.8),
+            AppTheme.accentPurple.withOpacity(0.8),
             AppTheme.primaryGreenLight.withOpacity(0.8),
           ],
           begin: Alignment.topLeft,
@@ -318,10 +326,15 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
   String _getTooltipMessage() {
     if (widget.isLocked) {
       // Find the unlock threshold for this flower index
-      if (widget.index < widget.flowerController.gratitudeUnlockThresholds.length) {
-        final unlockThreshold = widget.flowerController.gratitudeUnlockThresholds[widget.index];
-        final gratitudesLeft = (unlockThreshold - widget.totalGratitudes).clamp(0, 999);
-        
+      if (widget.index <
+          widget.flowerController.gratitudeUnlockThresholds.length) {
+        final unlockThreshold =
+            widget.flowerController.gratitudeUnlockThresholds[widget.index];
+        final gratitudesLeft = (unlockThreshold - widget.totalGratitudes).clamp(
+          0,
+          999,
+        );
+
         if (gratitudesLeft > 0) {
           return 'Share $gratitudesLeft more gratitude${gratitudesLeft == 1 ? '' : 's'} to unlock this beautiful flower! 🌸';
         } else {
@@ -406,8 +419,29 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
                 onTap: () {}, // Prevent closing when tapping on tooltip itself
                 child: Container(
                   constraints: BoxConstraints(maxWidth: 280.w),
-                  padding: EdgeInsets.all(20.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 20.h,
+                  ),
                   decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.accentPurple.withOpacity(0.9),
+                        AppTheme.accentBlueLight.withOpacity(0.9),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(28.r),
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //     color: AppTheme.primaryGreen.withOpacity(0.4),
+                    //     blurRadius: 16.r,
+                    //     spreadRadius: 2.r,
+                    //     offset: Offset(0, 6.h),
+                    //   ),
+                    // ],
+
                     // gradient: LinearGradient(
                     //   colors: widget.isLocked
                     //       ? [
@@ -421,8 +455,8 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
                     //   begin: Alignment.topLeft,
                     //   end: Alignment.bottomRight,
                     // ),
-                    color: AppTheme.primaryGreen,
-                    borderRadius: BorderRadius.circular(24.r),
+                    // color: AppTheme.primaryGreen,
+                    // borderRadius: BorderRadius.circular(24.r),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.4),
@@ -452,8 +486,8 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
                       // Flower image for unlocked flowers
                       if (!widget.isLocked) ...[
                         Container(
-                          // width: 100.w,
-                          // height: 100.w,
+                          // width: 60.w,
+                          height: 100.w,
                           // decoration: BoxDecoration(
                           //   color: Colors.white.withOpacity(0.2),
                           //   shape: BoxShape.circle,
@@ -469,25 +503,23 @@ class _FlowerWithTooltipState extends State<_FlowerWithTooltip> {
                           //     ),
                           //   ],
                           // ),
-                          child: ClipOval(
-                            child: widget.flower.imageUrl != null
-                                ? Image.asset(
-                                    widget.flower.imageUrl!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Icon(
-                                        Icons.local_florist,
-                                        size: 50.r,
-                                        color: Colors.white,
-                                      );
-                                    },
-                                  )
-                                : Icon(
-                                    Icons.local_florist,
-                                    size: 50.r,
-                                    color: Colors.white,
-                                  ),
-                          ),
+                          child: widget.flower.imageUrl != null
+                              ? Image.asset(
+                                  widget.flower.imageUrl!,
+                                  fit: BoxFit.fill,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.local_florist,
+                                      size: 50.r,
+                                      color: Colors.white,
+                                    );
+                                  },
+                                )
+                              : Icon(
+                                  Icons.local_florist,
+                                  size: 50.r,
+                                  color: Colors.white,
+                                ),
                         ),
                         SizedBox(height: 16.h),
                       ] else ...[

@@ -172,6 +172,21 @@ class DbServices {
     return gratitudeEntriesRef(gardenId).orderBy('createdAt', descending: true);
   }
 
+  /// Update position index for a gratitude entry (for migration)
+  static Future<void> updateGratitudeEntryPosition({
+    required String gardenId,
+    required String entryId,
+    required int positionIndex,
+  }) async {
+    try {
+      await gratitudeEntriesRef(gardenId).doc(entryId).update({
+        'positionIndex': positionIndex,
+      });
+    } catch (e) {
+      throw Exception('Failed to update gratitude entry position: $e');
+    }
+  }
+
   // -------------------- Daily Streak -------------------
   static Future<void> addStreak(StreakModel streakModel) async {
     try {

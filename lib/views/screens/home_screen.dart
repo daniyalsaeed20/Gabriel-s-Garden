@@ -19,6 +19,7 @@ import 'package:gratitude_garden/services/db_services.dart';
 import 'package:gratitude_garden/utils/app_images.dart';
 import 'package:gratitude_garden/utils/app_theme.dart';
 import 'package:gratitude_garden/utils/app_validators.dart';
+import 'package:gratitude_garden/utils/decor_items.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gratitude_garden/views/screens/my_flowers_screen.dart';
 import 'package:gratitude_garden/views/screens/nav_screens/profile_screen.dart';
@@ -29,9 +30,17 @@ import 'package:gratitude_garden/views/widgets/custom_button.dart';
 import 'package:gratitude_garden/views/widgets/custom_text_form_field.dart';
 import 'package:gratitude_garden/views/widgets/flower_selector.dart';
 import 'package:gratitude_garden/views/widgets/garden_flower_widget.dart';
+import 'package:gratitude_garden/views/widgets/sign_board_widget.dart';
 import 'package:gratitude_garden/views/widgets/user_avatar_circle.dart';
 import 'package:gratitude_garden/models/user_model.dart';
 import 'package:intl/intl.dart';
+
+// Helper getters to keep decor placement nullable fields accessible even if
+// analyzer caches an older version of DecorItemPlacement.
+extension _DecorAccessors on DecorItemPlacement {
+  double? get bottomPercentSafe => (this as dynamic).bottomPercent as double?;
+  double? get topPercentSafe => (this as dynamic).topPercent as double?;
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -98,7 +107,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             if (garden != null && garden.ownerId != null) {
               try {
                 // Check if garden is full before joining
-                final currentParticipants = garden.participantsList?.length ?? 0;
+                final currentParticipants =
+                    garden.participantsList?.length ?? 0;
                 if (currentParticipants >= 10) {
                   if (mounted) {
                     Get.snackbar(
@@ -113,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   }
                   return;
                 }
-                
+
                 await SharedGardenController.joinGarden(code);
                 // Mark as processed so it won't be processed again
                 await SharedGardenController.markInitialLinkAsProcessed(code);
@@ -130,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 if (mounted) {
                   Get.snackbar(
                     'Error',
-                    e.toString().contains('full') 
+                    e.toString().contains('full')
                         ? 'This garden is full! Only 10 people can join a garden. 🌸'
                         : 'Failed to join garden: ${e.toString()}',
                     snackPosition: SnackPosition.BOTTOM,
@@ -157,7 +167,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             if (garden != null && garden.ownerId != null) {
               try {
                 // Check if garden is full before joining
-                final currentParticipants = garden.participantsList?.length ?? 0;
+                final currentParticipants =
+                    garden.participantsList?.length ?? 0;
                 if (currentParticipants >= 10) {
                   if (mounted) {
                     Get.snackbar(
@@ -172,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   }
                   return;
                 }
-                
+
                 await SharedGardenController.joinGarden(code);
                 // Get owner information
                 final owner = await DbServices.getUserData(garden.ownerId!);
@@ -187,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 if (mounted) {
                   Get.snackbar(
                     'Error',
-                    e.toString().contains('full') 
+                    e.toString().contains('full')
                         ? 'This garden is full! Only 10 people can join a garden. 🌸'
                         : 'Failed to join garden: ${e.toString()}',
                     snackPosition: SnackPosition.BOTTOM,
@@ -229,8 +240,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     // Check if garden is full before allowing new entry
     final garden = await DbServices.getGarden(gardenId: gardenId);
+    int totalEntries = 0;
     if (garden != null) {
-      final totalEntries = garden.totalEntries ?? 0;
+      totalEntries = garden.totalEntries ?? 0;
       if (totalEntries >= GardenController.MAX_GARDEN_FLOWERS) {
         Get.snackbar(
           'Garden Full! 🌸',
@@ -247,12 +259,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     final selectedFlower = flowerController.selectedFlower;
 
-    // Generate position for the new flower
-    final screenSize = MediaQuery.of(context).size;
-    final position = gardenController.generateFlowerPosition(
-      screenSize.width,
-      screenSize.height,
-    );
+    // Get position index for the new flower
+    final positionIndex = gardenController.getFlowerPositionIndex(totalEntries);
 
     try {
       gratitudeController.isLoading = true;
@@ -263,8 +271,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         entry: gratitudeController.gratitudeEntryTextController.text.trim(),
         userId: authController.userModel?.uid,
         attachedFlower: selectedFlower.name,
-        positionX: position['x'],
-        positionY: position['y'],
+        positionIndex: positionIndex,
       );
 
       final results = await Future.wait([
@@ -288,14 +295,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       // Add entry to local list
       gardenController.addGratitudeEntry(entry);
 
-      // Get updated garden to check totalEntries for flower unlock
+      // Get updated garden to check totalEntries for unlocks
       final updatedGarden = await DbServices.getGarden(gardenId: gardenId);
       final totalEntries = updatedGarden?.totalEntries ?? 0;
-
-      // Check for flower unlock based on gratitude count
-      if (totalEntries > 0) {
-        await flowerController.checkAndUnlockFlower(totalEntries);
-      }
 
       // Clear form and get new question
       gratitudeController.gratitudeEntryTextController.clear();
@@ -306,22 +308,41 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       gratitudeController.isLoading = false;
       gratitudeController.update();
 
-      // Show success and check for flower unlock
+      // Check for decor unlock first (every 10 entries)
+      // This should be checked before flower unlock to show in correct order
+      if (totalEntries > 0 && totalEntries % 10 == 0) {
+        await gardenController.checkAndUnlockDecor(totalEntries);
+        // Wait a bit before checking for flower unlock to avoid showing both at once
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+
+      // Check for flower unlock based on gratitude count
+      if (totalEntries > 0) {
+        await flowerController.checkAndUnlockFlower(totalEntries);
+      }
+
+      // Show success and check for streak
       if (!hasTodayStreak) {
         // Get new streak count
         final streakData = await getStreakData(entry.userId ?? '');
         final newStreakCount = streakData.$1;
         homeController.openStreakView(newStreakCount);
       } else {
-        Get.snackbar(
-          '🌟 Success!',
-          'Your gratitude flower has been planted! 🌸',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
-          colorText: Colors.white,
-          borderRadius: 20.r,
-          duration: const Duration(seconds: 2),
-        );
+        // Only show snackbar if no unlock pages were shown
+        if (totalEntries % 10 != 0 &&
+            !flowerController.gratitudeUnlockThresholds.contains(
+              totalEntries,
+            )) {
+          Get.snackbar(
+            '🌟 Success!',
+            'Your gratitude flower has been planted! 🌸',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
+            colorText: Colors.white,
+            borderRadius: 20.r,
+            duration: const Duration(seconds: 2),
+          );
+        }
       }
     } catch (e) {
       gratitudeController.isLoading = false;
@@ -349,8 +370,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     // Check if garden is full before allowing new entry
     final garden = await DbServices.getGarden(gardenId: gardenId);
+    int totalEntries = 0;
     if (garden != null) {
-      final totalEntries = garden.totalEntries ?? 0;
+      totalEntries = garden.totalEntries ?? 0;
       if (totalEntries >= GardenController.MAX_GARDEN_FLOWERS) {
         Get.snackbar(
           'Garden Full! 🌸',
@@ -367,12 +389,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     final selectedFlower = flowerController.selectedFlower;
 
-    // Generate position for the new flower
-    final screenSize = MediaQuery.of(context).size;
-    final position = gardenController.generateFlowerPosition(
-      screenSize.width,
-      screenSize.height,
-    );
+    // Get position index for the new flower
+    final positionIndex = gardenController.getFlowerPositionIndex(totalEntries);
 
     try {
       gratitudeController.isLoading = true;
@@ -383,8 +401,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         entry: gratitudeController.gratitudeEntryTextController.text.trim(),
         userId: authController.userModel?.uid,
         attachedFlower: selectedFlower.name,
-        positionX: position['x'],
-        positionY: position['y'],
+        positionIndex: positionIndex,
       );
 
       final results = await Future.wait([
@@ -405,43 +422,83 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           DbServices.addStreak(StreakModel(userId: entry.userId)),
       ]);
 
-      // Get user's own garden to check totalEntries for flower unlock
+      // Get user's own garden to check totalEntries for unlocks
       final userGardenId = authController.userModel?.myGardenId;
       if (userGardenId != null) {
         final userGarden = await DbServices.getGarden(gardenId: userGardenId);
         final totalEntries = userGarden?.totalEntries ?? 0;
-        
+
+        // Clear form and get new question
+        gratitudeController.gratitudeEntryTextController.clear();
+        gratitudeController.getNewQuestionAfterAnswer();
+
+        // Close form
+        homeController.setGratitudeFormForFriendsGarden(false);
+        gratitudeController.isLoading = false;
+        gratitudeController.update();
+
+        // Check for decor unlock at milestones: 10 (Tree), 20 (Bench), 30 (Signboard)
+        if (totalEntries == 10 || totalEntries == 20 || totalEntries == 30) {
+          await gardenController.checkAndUnlockDecor(totalEntries);
+          // Wait a bit before checking for flower unlock to avoid showing both at once
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
+
         // Check for flower unlock based on gratitude count in user's own garden
         if (totalEntries > 0) {
           await flowerController.checkAndUnlockFlower(totalEntries);
         }
-      }
 
-      // Clear form and get new question
-      gratitudeController.gratitudeEntryTextController.clear();
-      gratitudeController.getNewQuestionAfterAnswer();
-
-      // Close form
-      homeController.setGratitudeFormForFriendsGarden(false);
-      gratitudeController.isLoading = false;
-      gratitudeController.update();
-
-      // Show success and check for flower unlock
-      if (!hasTodayStreak) {
-        // Get new streak count
-        final streakData = await getStreakData(entry.userId ?? '');
-        final newStreakCount = streakData.$1;
-        homeController.openStreakView(newStreakCount);
+        // Show success and check for streak
+        if (!hasTodayStreak) {
+          // Get new streak count
+          final streakData = await getStreakData(entry.userId ?? '');
+          final newStreakCount = streakData.$1;
+          homeController.openStreakView(newStreakCount);
+        } else {
+          // Only show snackbar if no unlock pages were shown
+          if (totalEntries % 10 != 0 &&
+              !flowerController.gratitudeUnlockThresholds.contains(
+                totalEntries,
+              )) {
+            Get.snackbar(
+              '🌟 Success!',
+              'Your gratitude flower has been planted in the shared garden! 🌸',
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
+              colorText: Colors.white,
+              borderRadius: 20.r,
+              duration: const Duration(seconds: 2),
+            );
+          }
+        }
       } else {
-        Get.snackbar(
-          '🌟 Success!',
-          'Your gratitude flower has been planted in the shared garden! 🌸',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
-          colorText: Colors.white,
-          borderRadius: 20.r,
-          duration: const Duration(seconds: 2),
-        );
+        // Clear form and get new question
+        gratitudeController.gratitudeEntryTextController.clear();
+        gratitudeController.getNewQuestionAfterAnswer();
+
+        // Close form
+        homeController.setGratitudeFormForFriendsGarden(false);
+        gratitudeController.isLoading = false;
+        gratitudeController.update();
+
+        // Show success
+        if (!hasTodayStreak) {
+          // Get new streak count
+          final streakData = await getStreakData(entry.userId ?? '');
+          final newStreakCount = streakData.$1;
+          homeController.openStreakView(newStreakCount);
+        } else {
+          Get.snackbar(
+            '🌟 Success!',
+            'Your gratitude flower has been planted in the shared garden! 🌸',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: AppTheme.primaryGreen.withOpacity(0.9),
+            colorText: Colors.white,
+            borderRadius: 20.r,
+            duration: const Duration(seconds: 2),
+          );
+        }
       }
     } catch (e) {
       gratitudeController.isLoading = false;
@@ -509,8 +566,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   void _showGratitudeEntryDetails(GratitudeEntryModel entry) {
     final isCurrentUser = entry.userId == authController.userModel?.uid;
-    final flower = FlowerController.getFlowerByName(entry.attachedFlower) 
-        ?? FlowerController.allFlowers.first;
+    final flower =
+        FlowerController.getFlowerByName(entry.attachedFlower) ??
+        FlowerController.allFlowers.first;
     final isUnlocked = _isFlowerUnlocked(flower.name);
 
     Get.bottomSheet(
@@ -588,10 +646,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (!isCurrentUser && user != null) ...[
-                              UserAvatar(
-                                userModel: user,
-                                radius: 28.r,
-                              ),
+                              UserAvatar(userModel: user, radius: 28.r),
                               SizedBox(width: 16.w),
                             ],
                             Expanded(
@@ -618,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       SizedBox(height: 24.h),
                       CustomButton(
                         buttonText: 'Want to See Real Flower?',
-                        buttonColor: AppTheme.accentPurple,
+                        buttonColor: AppTheme.secondaryYellow,
                         onTap: () {
                           Get.back();
                           _showFlowerDetails(flower);
@@ -846,6 +901,270 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildDecorLayer(int gratitudeCount) {
+    final size = MediaQuery.of(context).size;
+    final List<Widget> decorWidgets = [];
+
+    // Tree: appears at 10 entries, upgrades at 15 and 20
+    if (gratitudeCount >= 10) {
+      String treeAssetPath;
+      if (gratitudeCount >= 20) {
+        treeAssetPath = AppImages.decorTreeStage3;
+      } else if (gratitudeCount >= 15) {
+        treeAssetPath = AppImages.decorTreeStage2;
+      } else {
+        treeAssetPath = AppImages.decorTreeStage1;
+      }
+
+      final treeItem = decorItemPlacements[0]; // Tree is first item
+      final treeRight = treeItem.rightPercent != null
+          ? size.width * treeItem.rightPercent!
+          : null;
+      final treeBottom = treeItem.bottomPercentSafe != null
+          ? size.height * treeItem.bottomPercentSafe!
+          : null;
+
+      decorWidgets.add(
+        Positioned(
+          right: treeRight,
+          bottom: treeBottom,
+          child: Image.asset(
+            treeAssetPath,
+            width: size.width * treeItem.widthPercent,
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+
+      // Apples: appear progressively on tree stage 3 (silently, no notification)
+      // Total of 10 apples by entry 30, appearing in groups of 2-3
+      // Progression: 3 apples at 22, 3 more at 24 (total 6), 2 more at 26 (total 8), 2 more at 28 (total 10)
+      if (gratitudeCount >= 20) {
+        // Calculate tree position and dimensions for relative apple positioning
+        final treeWidth = size.width * treeItem.widthPercent;
+        final treeHeight = treeWidth * 1.2; // Approximate tree height ratio
+
+        // Apple size (reduced - smaller than before, responsive)
+        final appleSize =
+            treeWidth * 0.10; // Apples are 10% of tree width (reduced from 15%)
+
+        // Get tree's right position (distance from right edge)
+        final treeRightPos =
+            treeRight ?? size.width * (treeItem.rightPercent ?? 0);
+
+        // Define 10 apple positions distributed across the tree canopy (green leaves area)
+        // Each position has: [rightOffset, bottomOffset, appleImage]
+        // Positions are relative to tree's right edge and bottom
+        // Apples are positioned on the green canopy, avoiding the trunk/stem (center bottom) and transparent edges
+        final List<Map<String, dynamic>> applePositions = [
+          // First group (3 apples at 22 entries) - Upper canopy area
+          {
+            'right': 0.15,
+            'bottom': 0.58,
+            'image': AppImages.decorApple1,
+          }, // Upper right
+          {
+            'right': 0.55,
+            'bottom': 0.60,
+            'image': AppImages.decorApple1,
+          }, // Middel left
+          {
+            'right': 0.68,
+            'bottom': 0.35,
+            'image': AppImages.decorApple2,
+          }, // Lower left
+          // Second group (3 apples at 24 entries) - Middle-upper canopy
+          {
+            'right': 0.43,
+            'bottom': 0.45,
+            'image': AppImages.decorApple3,
+          }, // Lower center
+          {
+            'right': 0.20,
+            'bottom': 0.51,
+            'image': AppImages.decorApple2,
+          }, // right
+          {
+            'right': 0.32,
+            'bottom': 0.62,
+            'image': AppImages.decorApple1,
+          }, // Middle right
+          // Third group (2 apples at 26 entries) - Middle-lower canopy
+          {
+            'right': 0.79,
+            'bottom': 0.46,
+            'image': AppImages.decorApple1,
+          }, // Middle left
+          {
+            'right': 0.68,
+            'bottom': 0.65,
+            'image': AppImages.decorApple2,
+          }, // Upper left
+          // Fourth group (2 apples at 28 entries) - Lower canopy (above trunk area)
+          {
+            'right': 0.42,
+            'bottom': 0.72,
+            'image': AppImages.decorApple3,
+          }, // Upper center
+          {
+            'right': 0.18,
+            'bottom': 0.35,
+            'image': AppImages.decorApple3,
+          }, // Lower right
+        ];
+
+        // Determine how many apples to show based on entry count
+        int applesToShow = 0;
+        if (gratitudeCount >= 28) {
+          applesToShow = 10; // All 10 apples
+        } else if (gratitudeCount >= 26) {
+          applesToShow = 8; // 8 apples
+        } else if (gratitudeCount >= 24) {
+          applesToShow = 6; // 6 apples
+        } else if (gratitudeCount >= 22) {
+          applesToShow = 3; // 3 apples
+        }
+
+        // Add apples to the decor layer
+        for (int i = 0; i < applesToShow && i < applePositions.length; i++) {
+          final applePos = applePositions[i];
+          decorWidgets.add(
+            Positioned(
+              right: treeRightPos + treeWidth * applePos['right'],
+              bottom: (treeBottom ?? 0) + treeHeight * applePos['bottom'],
+              child: Image.asset(
+                applePos['image'],
+                width: appleSize,
+                fit: BoxFit.contain,
+              ),
+            ),
+          );
+        }
+      }
+    }
+
+    // Bush: appears silently at 15 entries (when tree reaches stage 2)
+    if (gratitudeCount >= 15) {
+      final bushLeft = bushPlacement.leftPercent != null
+          ? size.width * bushPlacement.leftPercent!
+          : null;
+      final bushBottom = bushPlacement.bottomPercentSafe != null
+          ? size.height * bushPlacement.bottomPercentSafe!
+          : null;
+
+      final bushWidth = size.width * bushPlacement.widthPercent;
+      final bushHeight = bushWidth * 0.6; // approximate height ratio
+
+      // Add bush image
+      decorWidgets.add(
+        Positioned(
+          left: bushLeft,
+          bottom: bushBottom,
+          child: Image.asset(
+            bushPlacement.assetPath,
+            width: bushWidth,
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+
+      // Butterflies: appear progressively on the bush between 15 and 30 entries
+      // Positions are relative offsets inside the bush image
+      final bushLeftPos =
+          bushLeft ?? size.width * (bushPlacement.leftPercent ?? 0);
+      final bushBottomPos =
+          bushBottom ?? size.height * (bushPlacement.bottomPercent ?? 0);
+
+      final butterflySize = bushWidth * 0.24;
+
+      final List<Map<String, dynamic>> butterflyPositions = [
+        {'left': 0.22, 'bottom': 1.0, 'image': AppImages.decorButterfly6},
+        {'left': 0.74, 'bottom': 0.9, 'image': AppImages.decorButterfly5},
+        {'left': 0.05, 'bottom': 0.45, 'image': AppImages.decorButterfly4},
+        {'left': 0.40, 'bottom': 0.52, 'image': AppImages.decorButterfly2},
+        {'left': 0.75, 'bottom': 0.41, 'image': AppImages.decorButterfly3},
+        {'left': 0.51, 'bottom': 0.2, 'image': AppImages.decorButterfly1},
+      ];
+
+      // Determine how many butterflies to show (smooth progression from 15→30 -> 0→6)
+      int butterfliesToShow = 0;
+      if (gratitudeCount >= 15) {
+        final progress = (gratitudeCount - 15) / (30 - 15);
+        butterfliesToShow = (progress * butterflyPositions.length)
+            .round()
+            .clamp(0, butterflyPositions.length);
+      }
+
+      for (
+        int i = 0;
+        i < butterfliesToShow && i < butterflyPositions.length;
+        i++
+      ) {
+        final pos = butterflyPositions[i];
+        decorWidgets.add(
+          Positioned(
+            left: bushLeftPos + bushWidth * pos['left'],
+            bottom: (bushBottomPos) + bushHeight * pos['bottom'],
+            child: Image.asset(
+              pos['image'],
+              width: butterflySize,
+              fit: BoxFit.contain,
+            ),
+          ),
+        );
+      }
+    }
+
+    // Bench: appears at 20 entries
+    if (gratitudeCount >= 20) {
+      final benchItem = decorItemPlacements[1]; // Bench is second item
+      final benchRight = benchItem.rightPercent != null
+          ? size.width * benchItem.rightPercent!
+          : null;
+      final benchBottom = benchItem.bottomPercentSafe != null
+          ? size.height * benchItem.bottomPercentSafe!
+          : null;
+
+      decorWidgets.add(
+        Positioned(
+          right: benchRight,
+          bottom: benchBottom,
+          child: Image.asset(
+            benchItem.assetPath,
+            width: size.width * benchItem.widthPercent,
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    }
+
+    // Sign Board: appears at 30 entries
+    if (gratitudeCount >= 30) {
+      final signBoardItem = decorItemPlacements[2]; // Signboard is third item
+      final signBoardLeft = signBoardItem.leftPercent != null
+          ? size.width * signBoardItem.leftPercent!
+          : null;
+      final signBoardBottom = signBoardItem.bottomPercentSafe != null
+          ? size.height * signBoardItem.bottomPercentSafe!
+          : null;
+
+      decorWidgets.add(
+        Positioned(
+          left: signBoardLeft,
+          bottom: signBoardBottom,
+          child: SignBoardWidget(
+            width: size.width * signBoardItem.widthPercent,
+            userName: authController.userModel?.displayName,
+          ),
+        ),
+      );
+    }
+
+    if (decorWidgets.isEmpty) return const SizedBox.shrink();
+
+    return IgnorePointer(ignoring: true, child: Stack(children: decorWidgets));
+  }
+
   Widget _buildGardenBackground() {
     final isGardenViewMode = homeController.isGardenViewMode;
 
@@ -855,7 +1174,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         Positioned.fill(
           child: Image.asset(
             AppImages.garden,
-            fit: BoxFit.cover,
+            fit: BoxFit.fill,
             errorBuilder: (context, error, stackTrace) {
               return Container(color: AppTheme.primaryGreen.withOpacity(0.3));
             },
@@ -864,18 +1183,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         // Flowers overlay - only clickable in garden view mode
         GetBuilder<GardenController>(
           builder: (controller) {
+            final entryCount = controller.gratitudeEntries.length;
+            final decorLayer = _buildDecorLayer(entryCount);
+
             return Positioned.fill(
               child: FadeTransition(
                 opacity: _gardenFadeAnimation,
                 child: Stack(
-                  children: controller.gratitudeEntries.map((entry) {
-                    return GardenFlowerWidget(
-                      entry: entry,
-                      onTap: isGardenViewMode
-                          ? () => _showGratitudeEntryDetails(entry)
-                          : null, // Not clickable when foreground UI is visible
-                    );
-                  }).toList(),
+                  children: [
+                    decorLayer,
+                    ...controller.gratitudeEntries.map((entry) {
+                      return GardenFlowerWidget(
+                        entry: entry,
+                        onTap: isGardenViewMode
+                            ? () => _showGratitudeEntryDetails(entry)
+                            : null, // Not clickable when foreground UI is visible
+                      );
+                    }).toList(),
+                  ],
                 ),
               ),
             );
@@ -911,7 +1236,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             Positioned.fill(
               child: Image.asset(
                 AppImages.garden,
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
                     color: AppTheme.primaryGreen.withOpacity(0.3),
@@ -940,19 +1265,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 final entries = snapshot.data!.docs.map((doc) {
                   return GratitudeEntryModel.fromDocumentSnapshot(doc);
                 }).toList();
+                final entryCount = entries.length;
+                final decorLayer = _buildDecorLayer(entryCount);
 
                 return Positioned.fill(
                   child: FadeTransition(
                     opacity: _gardenFadeAnimation,
                     child: Stack(
-                      children: entries.map((entry) {
-                        return GardenFlowerWidget(
-                          entry: entry,
-                          onTap: isFriendGardenViewMode
-                              ? () => _showGratitudeEntryDetails(entry)
-                              : null,
-                        );
-                      }).toList(),
+                      children: [
+                        decorLayer,
+                        ...entries.map((entry) {
+                          return GardenFlowerWidget(
+                            entry: entry,
+                            onTap: isFriendGardenViewMode
+                                ? () => _showGratitudeEntryDetails(entry)
+                                : null,
+                          );
+                        }).toList(),
+                      ],
                     ),
                   ),
                 );
@@ -1052,16 +1382,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           color: backgroundColor,
           borderRadius: BorderRadius.circular(28.r),
           boxShadow: [
+            // Main shadow - tighter and more defined for individual card elevation
             BoxShadow(
-              color: backgroundColor.withOpacity(0.5),
-              blurRadius: 24.r,
-              spreadRadius: 4.r,
-              offset: Offset(0, 10.h),
+              color: Colors.black.withOpacity(0.25),
+              blurRadius: 6.r,
+              spreadRadius: 0.r, // No spread for tighter shadow
+              offset: Offset(0, 8.h), // More offset for better elevation
             ),
+            // Subtle colored glow for depth
             BoxShadow(
-              color: Colors.black.withOpacity(0.15),
+              color: backgroundColor.withOpacity(0.3),
               blurRadius: 12.r,
-              spreadRadius: 2.r,
+              spreadRadius: -2.r, // Negative spread to contain shadow
               offset: Offset(0, 6.h),
             ),
           ],
@@ -1118,16 +1450,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           color: backgroundColor,
           borderRadius: BorderRadius.circular(28.r),
           boxShadow: [
+            // Main shadow - tighter and more defined for individual card elevation
             BoxShadow(
-              color: backgroundColor.withOpacity(0.5),
-              blurRadius: 24.r,
-              spreadRadius: 4.r,
-              offset: Offset(0, 10.h),
+              color: Colors.black.withOpacity(0.25),
+              blurRadius: 16.r,
+              spreadRadius: 0.r, // No spread for tighter shadow
+              offset: Offset(0, 8.h), // More offset for better elevation
             ),
+            // Subtle colored glow for depth
             BoxShadow(
-              color: Colors.black.withOpacity(0.15),
+              color: backgroundColor.withOpacity(0.3),
               blurRadius: 12.r,
-              spreadRadius: 2.r,
+              spreadRadius: -2.r, // Negative spread to contain shadow
               offset: Offset(0, 6.h),
             ),
           ],
@@ -1198,9 +1532,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildMainMenu() {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(20.w),
+    return Container(
+      // color: Colors.red,
+      padding: EdgeInsets.fromLTRB(20.w, 20.w, 20.w, 0),
+      child: SafeArea(
         child: Column(
           children: [
             // Top row with streak count and toggle buttons
@@ -1478,7 +1813,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           buttonText: 'Plant My Flower',
                           isLoading: controller.isLoading,
                           onTap: _submitGratitude,
-                          buttonColor: AppTheme.accentPurple,
+                          buttonColor: AppTheme.accentBlue,
                         );
                       },
                     ),
@@ -1610,7 +1945,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           buttonText: 'Plant My Flower',
                           isLoading: controller.isLoading,
                           onTap: _submitGratitudeForFriendsGarden,
-                          buttonColor: AppTheme.accentPurple,
+                          buttonColor: AppTheme.accentBlue,
                         );
                       },
                     ),

@@ -113,12 +113,16 @@ class ModularAvatar extends StatelessWidget {
               (config['hair']) == 3
                   ? -0.15
                   : config['hair'] == 6
-                  ? 0.05
+                  ? 0.12
+                  : config['hair'] == 4
+                  ? 0.16
                   : config['hair'] == 7
                   ? 0.2
                   : 0,
               config['hair'] == 3
                   ? -2.5
+                  : config['hair'] == 6
+                  ? -0.1
                   : config['hair'] == 7
                   ? -3.2
                   : 0.1,

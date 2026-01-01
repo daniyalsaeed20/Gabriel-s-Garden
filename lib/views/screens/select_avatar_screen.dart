@@ -88,23 +88,12 @@ class AvatarSelectionScreen extends StatelessWidget {
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeOutBack,
-                    padding: EdgeInsets.all(20.r),
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(24.r),
-                      border: Border.all(
-                        color: AppTheme.primaryGreen,
-                        width: 5.w,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primaryGreen.withOpacity(0.3),
-                          blurRadius: 12,
-                          spreadRadius: 2,
-                        ),
-                      ],
+                      shape: BoxShape.circle,
                     ),
-                    child: ModularAvatar(avatarConfig: config, size: 110),
+                    child: ModularAvatar(avatarConfig: config, size: 150),
                   );
                 }),
                 SizedBox(height: 16.h),
@@ -214,7 +203,7 @@ class AvatarSelectionScreen extends StatelessWidget {
               }
 
               return Container(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 0),
                 child: GridView.builder(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
@@ -313,7 +302,7 @@ class AvatarSelectionScreen extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.backgroundGreen,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.1),
@@ -328,7 +317,7 @@ class AvatarSelectionScreen extends StatelessWidget {
                     ? null
                     : controller.saveAvatar,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryGreen,
+                  backgroundColor: AppTheme.accentPink,
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 18.h),
                   shape: RoundedRectangleBorder(
@@ -354,6 +343,7 @@ class AvatarSelectionScreen extends StatelessWidget {
               ),
             ),
           ),
+          SizedBox(height: 10.h),
         ],
       ),
     );

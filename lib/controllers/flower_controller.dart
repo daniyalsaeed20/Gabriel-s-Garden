@@ -9,7 +9,7 @@ class FlowerController extends GetxController {
   // Map old flower names to new flower names (for backward compatibility)
   static final Map<String, String> _oldToNewNameMap = {
     'Hibiscus': 'Rose',
-    'Coreopsis': 'Tulip',
+    'Coreopsis': 'Crocus',
     'Spiderwort': 'Sunflower',
     'Apple Blossom White': 'Daisy',
     'Tiger Lily': 'Lily',
@@ -51,73 +51,70 @@ class FlowerController extends GetxController {
           AppImages.unlockedFlower1, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Tulip',
+      name: 'Daffodil',
       description:
-          'Tulips have bright colors and stand tall and proud! They bloom in spring and come in almost every color you can imagine. Tulips teach us to stand tall and be proud of who we are!',
+          'Daffodils are bright yellow and are the first flowers of spring! They pop up when winter ends, bringing hope and happiness. Daffodils teach us that new beginnings are always exciting!',
       imageUrl: AppImages.unlockedFlower2,
       lockedImageUrl:
           AppImages.unlockedFlower2, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Sunflower',
+      name: 'Crocus',
       description:
-          'Sunflowers are huge flowers that always face the sun! They grow so tall and bright, bringing joy wherever they bloom. Sunflowers remind us to always look for the bright side!',
+          'Crocuses are delicate flowers that bloom early in spring, often pushing through the snow! They come in beautiful purple, white, and yellow colors. Crocuses remind us that we can bloom even in difficult times!',
       imageUrl: AppImages.unlockedFlower3,
       lockedImageUrl:
           AppImages.unlockedFlower3, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
+      name: 'Forget Me Not',
+      description:
+          'Forget-me-nots are small and delicate with bright clusters of tiny flowers. They symbolize true friendship and remembrance — a gentle reminder to cherish small, meaningful moments.',
+      imageUrl: AppImages.unlockedFlower4,
+      lockedImageUrl: AppImages.unlockedFlower4,
+    ),
+    FlowerModel(
       name: 'Daisy',
       description:
           'Daisies are simple and happy with white petals and a sunny center! They grow everywhere and make everyone smile. Daisies show us that simple things can bring the most joy!',
-      imageUrl: AppImages.unlockedFlower4,
-      lockedImageUrl:
-          AppImages.unlockedFlower4, // Use same image, UI will apply grayscale
-    ),
-    FlowerModel(
-      name: 'Lily',
-      description:
-          'Lilies are elegant and graceful with big, beautiful petals! They smell amazing and come in many colors. Lilies remind us that being graceful and kind makes us truly beautiful!',
       imageUrl: AppImages.unlockedFlower5,
       lockedImageUrl:
           AppImages.unlockedFlower5, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Daffodil',
+      name: 'Poppy',
       description:
-          'Daffodils are bright yellow and are the first flowers of spring! They pop up when winter ends, bringing hope and happiness. Daffodils teach us that new beginnings are always exciting!',
+          'Poppies are vibrant and bold flowers with delicate petals that dance in the breeze! They come in bright red, pink, and orange colors. Poppies remind us to be bold and embrace our vibrant spirit!',
       imageUrl: AppImages.unlockedFlower6,
       lockedImageUrl:
           AppImages.unlockedFlower6, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Iris',
-      description:
-          'Irises have unique sword-like leaves and come in amazing colors! They stand tall and proud, showing off their beautiful petals. Irises remind us that being unique is something special!',
-      imageUrl: AppImages.unlockedFlower7,
-      lockedImageUrl:
-          AppImages.unlockedFlower7, // Use same image, UI will apply grayscale
-    ),
-    FlowerModel(
       name: 'Petunia',
       description:
           'Petunias are cheerful flowers that bloom all summer long! They come in bright colors and love the sunshine. Petunias show us that staying cheerful makes every day brighter!',
+      imageUrl: AppImages.unlockedFlower7,
+      lockedImageUrl: AppImages.unlockedFlower7,
+    ),
+    FlowerModel(
+      name: 'Lily',
+      description:
+          'Lilies are elegant and graceful with big, beautiful petals! They smell amazing and come in many colors. Lilies remind us that being graceful and kind makes us truly beautiful!',
       imageUrl: AppImages.unlockedFlower8,
       lockedImageUrl:
           AppImages.unlockedFlower8, // Use same image, UI will apply grayscale
     ),
     FlowerModel(
-      name: 'Buttercup',
+      name: 'Delphinium',
       description:
-          'Buttercups are small, shiny yellow flowers that sparkle in the sun! They grow in fields and meadows, bringing brightness everywhere. Buttercups remind us that even small things can shine!',
+          'Delphiniums are tall spike-like flowers with clusters of blossoms in blues and purples. They add height and drama to gardens and remind us to stand tall and proud.',
       imageUrl: AppImages.unlockedFlower9,
-      lockedImageUrl:
-          AppImages.unlockedFlower9, // Use same image, UI will apply grayscale
+      lockedImageUrl: AppImages.unlockedFlower9,
     ),
     FlowerModel(
-      name: 'Cluster of Forget me nots',
+      name: 'Sunflower',
       description:
-          'Forget-me-nots are tiny blue flowers that grow in beautiful clusters! Their name reminds us to remember the people we love. These little flowers show us that even small gestures can mean a lot!',
+          'Sunflowers are huge flowers that always face the sun! They grow so tall and bright, bringing joy wherever they bloom. Sunflowers remind us to always look for the bright side!',
       imageUrl: AppImages.unlockedFlower10,
       lockedImageUrl:
           AppImages.unlockedFlower10, // Use same image, UI will apply grayscale
@@ -148,8 +145,8 @@ class FlowerController extends GetxController {
 
   /// Called when gratitude count updates
   /// totalGratitudes: Total number of gratitude entries in the garden
-  /// Unlocks flowers in sequence: Rose(0), Tulip(1), Sunflower(2), Daisy(3), Lily(4),
-  /// Daffodil(5), Iris(6), Petunia(7), Buttercup(8), Cluster of Forget me nots(9)
+  /// Unlocks flowers in sequence: Rose(0), Daffodil(1), Crocus(2), Forget Me Not(3), Daisy(4),
+  /// Poppy(5), Petunia(6), Lily(7), Delphinium(8), Sunflower(9)
   Future<void> checkAndUnlockFlower(int totalGratitudes) async {
     final uid = Get.find<AuthController>().userModel?.uid;
     if (uid == null) return;

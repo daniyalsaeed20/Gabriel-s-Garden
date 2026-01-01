@@ -133,7 +133,9 @@ class _AnimatedFlowerState extends State<AnimatedFlower>
                           child: Opacity(
                             opacity: 0.6,
                             child: Image.asset(
-                              widget.flower.lockedImageUrl ?? widget.flower.imageUrl ?? '',
+                              widget.flower.lockedImageUrl ??
+                                  widget.flower.imageUrl ??
+                                  '',
                               height: widget.height,
                               width: widget.width,
                               fit: BoxFit.contain,
