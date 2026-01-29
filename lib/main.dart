@@ -13,12 +13,11 @@ void main() async {
   // Initialize SettingsController to start background music if enabled
   Get.put(SettingsController(), permanent: true);
   runApp(
-    // DevicePreview(
-    //   enabled: true,
-    //   tools: const [...DevicePreview.defaultTools],
-    //   builder: (context) =>
-    const MyApp(),
-    // ),
+    DevicePreview(
+      enabled: true,
+      tools: const [...DevicePreview.defaultTools],
+      builder: (context) => const MyApp(),
+    ),
   );
 }
 

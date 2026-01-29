@@ -23,6 +23,92 @@ class DbServices {
   static CollectionReference streakRef(String userId) {
     return usersRef.doc(userId).collection('streak');
   }
+
+  static CollectionReference gratitudeQuestionsRef =
+      FirebaseFirestore.instance.collection('gratitude_questions');
+
+  // -------------------- Gratitude Questions Management -------------------
+
+  /// Fetch all gratitude questions from Firebase, ordered by index
+  static Future<List<String>> getGratitudeQuestions() async {
+    try {
+      QuerySnapshot snapshot = await gratitudeQuestionsRef
+          .orderBy('order', descending: false)
+          .get();
+      
+      if (snapshot.docs.isEmpty) {
+        // Return empty list if no questions found
+        return [];
+      }
+      
+      return snapshot.docs
+          .map((doc) => doc.data() as Map<String, dynamic>)
+          .map((data) => data['text'] as String)
+          .toList();
+    } catch (e) {
+      throw Exception('Failed to get gratitude questions: $e');
+    }
+  }
+
+  /// ONE-TIME FUNCTION: Populate gratitude questions in Firebase
+  /// This function should be called once to add all questions to Firebase
+  /// Delete this function after use
+  static Future<void> populateGratitudeQuestions() async {
+    try {
+      final questions = [
+        'What is your name?',
+        'What is your favorite color?',
+        'What is your favorite game to play?',
+        'What is your favorite subject in school?',
+        'What is your favorite toy?',
+        'Who is your favorite teacher?',
+        'What is your favorite thing to eat?',
+        'What is your favorite movie?',
+        'Who do you live with?',
+        'Where do you go to school?',
+        'What is your favorite animal?',
+        'What is your favorite song?',
+        'What made you happy today?',
+        'What is your favorite time of the year?',
+        'What do you want to be when you grow up?',
+        'Who was nice to you today?',
+        'What is your favorite flower?',
+        'What helps you feel better when you are sad?',
+        'What was the best birthday present you\'ve ever received?',
+        'Who is your favorite superhero?',
+        'What is your favorite kind of ice cream?',
+        'Who is your favorite grown-up?',
+        'What do you like the most about yourself?',
+        'What made you laugh today?',
+        'What\'s the bravest thing you\'ve ever done?',
+        'What made you smile today?',
+        'What was the best part of your day today?',
+        'Who did you make smile today?',
+        'What is your happiest memory?',
+        'How can you make the world a better place tomorrow?',
+      ];
+
+      // Delete all existing questions first (optional - comment out if you want to keep existing)
+      // final existingQuestions = await gratitudeQuestionsRef.get();
+      // for (var doc in existingQuestions.docs) {
+      //   await doc.reference.delete();
+      // }
+
+      // Add all questions with order index
+      for (int i = 0; i < questions.length; i++) {
+        await gratitudeQuestionsRef.add({
+          'text': questions[i],
+          'order': i,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      print('Successfully populated ${questions.length} gratitude questions to Firebase');
+    } catch (e) {
+      throw Exception('Failed to populate gratitude questions: $e');
+    }
+  }
+
   // -------------------- User Data Management -------------------
 
   static Future<void> addUserData(UserModel user) async {

@@ -65,7 +65,6 @@ class AppImages {
       'assets/images/unlocked_flowers/daisy.png';
   static const String unlockedFlower6 =
       'assets/images/unlocked_flowers/poppy.png';
-  // Updated ordering to match visual sequence: 7=Forget Me Not, 8=Lilly, 9=Delphinium, 10=Sunflower
   static const String unlockedFlower7 =
       'assets/images/unlocked_flowers/petunia.png';
   static const String unlockedFlower8 =

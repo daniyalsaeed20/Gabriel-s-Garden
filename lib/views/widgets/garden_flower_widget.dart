@@ -34,14 +34,14 @@ class GardenFlowerWidget extends StatelessWidget {
         entry.positionIndex! < 0 ||
         entry.positionIndex! >= flowerPositions.length) {
       // return 50.r; // Default size if no valid position
-      return 40.r; // Default size if no valid position
+      return 45.r; // Default size if no valid position (increased from 40.r)
     }
 
     final position = flowerPositions[entry.positionIndex!];
     // final minSize = 35.r; // Smallest flower (farther, at top of grass)
     // final maxSize = 70.r; // Largest flower (nearer, at bottom)
-    final minSize = 28.r; // Smallest flower (farther, at top of grass)
-    final maxSize = 56.r; // Largest flower (nearer, at bottom)
+    final minSize = 32.r; // Smallest flower (farther, at top of grass) - increased from 28.r
+    final maxSize = 64.r; // Largest flower (nearer, at bottom) - increased from 56.r
 
     // Use bottomPercent to determine size
     // Higher bottomPercent (closer to 1.0) = larger flower

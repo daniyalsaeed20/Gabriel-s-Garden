@@ -33,20 +33,20 @@ const List<DecorItemPlacement> decorItemPlacements = [
   DecorItemPlacement(
     assetPath:
         AppImages.decorTreeStage1, // Will be replaced based on entry count
-    widthPercent: 0.4,
-    bottomPercent: 0.29,
+    widthPercent: 0.55,
+    bottomPercent: 0.35, // Moved up (increased from 0.29)
     rightPercent: -0.05,
   ),
   DecorItemPlacement(
     assetPath: AppImages.decorBench,
-    widthPercent: 0.22, // Reduced size for bench
-    bottomPercent: 0.24, // Placed below the tree
-    rightPercent: 0.1,
+    widthPercent: 0.255, // Reduced size for bench
+    bottomPercent: 0.30, // Moved up (increased from 0.24)
+    rightPercent: 0.15,
   ),
   DecorItemPlacement(
     assetPath: AppImages.decorSignBoard,
-    widthPercent: 0.3,
-    bottomPercent: 0.28,
+    widthPercent: 0.32,
+    bottomPercent: 0.34, // Moved up (increased from 0.28)
     leftPercent: 0.0,
   ),
 ];
@@ -54,7 +54,7 @@ const List<DecorItemPlacement> decorItemPlacements = [
 /// Bush placement (appears silently when tree reaches stage 2)
 const DecorItemPlacement bushPlacement = DecorItemPlacement(
   assetPath: AppImages.decorButterflyBush,
-  widthPercent: 0.20,
-  bottomPercent: 0.265,
-  leftPercent: 0.38,
+  widthPercent: 0.24, // Increased from 0.20 (20% larger)
+  bottomPercent: 0.36, // Moved up slightly (between 0.33 and 0.38)
+  leftPercent: 0.33, // Moved left (decreased from 0.38)
 );

@@ -299,9 +299,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       final updatedGarden = await DbServices.getGarden(gardenId: gardenId);
       final totalEntries = updatedGarden?.totalEntries ?? 0;
 
-      // Clear form and get new question
+      // Clear form and get new question (pass totalEntries for sequential question)
       gratitudeController.gratitudeEntryTextController.clear();
-      gratitudeController.getNewQuestionAfterAnswer();
+      await gratitudeController.getNewQuestionAfterAnswer(
+        totalEntries: totalEntries,
+      );
 
       // Close form
       homeController.setGratitudeForm(false);
@@ -428,9 +430,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final userGarden = await DbServices.getGarden(gardenId: userGardenId);
         final totalEntries = userGarden?.totalEntries ?? 0;
 
-        // Clear form and get new question
+        // Clear form and get new question (pass totalEntries for sequential question)
         gratitudeController.gratitudeEntryTextController.clear();
-        gratitudeController.getNewQuestionAfterAnswer();
+        await gratitudeController.getNewQuestionAfterAnswer(
+          totalEntries: totalEntries,
+        );
 
         // Close form
         homeController.setGratitudeFormForFriendsGarden(false);
@@ -474,8 +478,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         }
       } else {
         // Clear form and get new question
+        // Try to get totalEntries from shared garden, otherwise it will default
+        final sharedGarden = await DbServices.getGarden(gardenId: gardenId);
+        final totalEntries = sharedGarden?.totalEntries ?? 0;
         gratitudeController.gratitudeEntryTextController.clear();
-        gratitudeController.getNewQuestionAfterAnswer();
+        await gratitudeController.getNewQuestionAfterAnswer(
+          totalEntries: totalEntries,
+        );
 
         // Close form
         homeController.setGratitudeFormForFriendsGarden(false);
@@ -1075,15 +1084,40 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       final bushBottomPos =
           bushBottom ?? size.height * (bushPlacement.bottomPercent ?? 0);
 
-      final butterflySize = bushWidth * 0.24;
+      final butterflySize =
+          bushWidth * 0.28; // Increased from 0.24 (about 17% larger)
 
       final List<Map<String, dynamic>> butterflyPositions = [
-        {'left': 0.22, 'bottom': 1.0, 'image': AppImages.decorButterfly6},
-        {'left': 0.74, 'bottom': 0.9, 'image': AppImages.decorButterfly5},
-        {'left': 0.05, 'bottom': 0.45, 'image': AppImages.decorButterfly4},
-        {'left': 0.40, 'bottom': 0.52, 'image': AppImages.decorButterfly2},
-        {'left': 0.75, 'bottom': 0.41, 'image': AppImages.decorButterfly3},
-        {'left': 0.51, 'bottom': 0.2, 'image': AppImages.decorButterfly1},
+        {
+          'left': 0.20,
+          'bottom': 1.0,
+          'image': AppImages.decorButterfly6,
+        }, // Adjusted left from 0.22
+        {
+          'left': 0.72,
+          'bottom': 0.9,
+          'image': AppImages.decorButterfly5,
+        }, // Adjusted left from 0.74
+        {
+          'left': 0.03,
+          'bottom': 0.45,
+          'image': AppImages.decorButterfly4,
+        }, // Adjusted left from 0.05
+        {
+          'left': 0.38,
+          'bottom': 0.52,
+          'image': AppImages.decorButterfly2,
+        }, // Adjusted left from 0.40
+        {
+          'left': 0.73,
+          'bottom': 0.41,
+          'image': AppImages.decorButterfly3,
+        }, // Adjusted left from 0.75
+        {
+          'left': 0.49,
+          'bottom': 0.2,
+          'image': AppImages.decorButterfly1,
+        }, // Adjusted left from 0.51
       ];
 
       // Determine how many butterflies to show (smooth progression from 15→30 -> 0→6)
@@ -1556,7 +1590,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         AppTheme.accentBlue,
                         AppTheme.accentBlueLight,
                       ],
-                      onTap: () => homeController.setGratitudeForm(true),
+                      onTap: () async {
+                        homeController.setGratitudeForm(true);
+                        // Update question based on current total entries when form opens
+                        final authController = Get.find<AuthController>();
+                        final userGardenId =
+                            authController.userModel?.myGardenId;
+                        if (userGardenId != null) {
+                          final garden = await DbServices.getGarden(
+                            gardenId: userGardenId,
+                          );
+                          final totalEntries = garden?.totalEntries ?? 0;
+                          await gratitudeController.getTodayQuestion(
+                            totalEntries: totalEntries,
+                          );
+                        }
+                      },
                     ),
                   ),
                   // View Garden Card
@@ -1570,6 +1619,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         AppTheme.primaryGreen,
                         AppTheme.primaryGreenLight,
                       ],
+                      // onTap: () => DbServices.populateGratitudeQuestions(),
                       onTap: () => homeController.toggleGardenViewMode(),
                     ),
                   ),
